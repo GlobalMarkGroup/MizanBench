@@ -69,7 +69,7 @@ optimistic guess here produces optimistic savings.
 
 ## Pricing catalog
 
-`src/mizanbench/data/pricing.yaml` ships with prices **as of 2026-07-27** (USD
+`src/mizanbench/data/pricing.yaml` ships with prices **as of 2026-08-13** (USD
 per 1M tokens) for OpenAI, Anthropic, Google, DeepSeek, Groq, and Together
 models. Prices change often:
 
