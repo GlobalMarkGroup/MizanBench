@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mizanbench"
+version = "0.1.0"
+description = "Open LLM cost simulator: model mix, cascade routing, and savings estimates from real workload numbers."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "Apache-2.0" }
+authors = [{ name = "LL TECHNOLOGIES L.L.C" }]
+keywords = ["llm", "cost", "simulator", "benchmark", "routing", "cascade"]
+dependencies = ["pyyaml>=6.0"]
+
+[project.urls]
+Homepage = "https://github.com/GlobalMarkGroup/MizanBench"
+Source = "https://github.com/GlobalMarkGroup/MizanBench"
+Issues = "https://github.com/GlobalMarkGroup/MizanBench/issues"
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+mizanbench = "mizanbench.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+mizanbench = ["data/*.yaml"]

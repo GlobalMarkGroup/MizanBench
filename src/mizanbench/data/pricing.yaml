@@ -1,0 +1,56 @@
+# =============================================================================
+# Model pricing catalog — USD per 1 MILLION tokens.
+#
+# as_of: 2026-08-13  (verified against provider primary sources, see NOTES)
+# PRICES CHANGE OFTEN. Verify against provider pages before publishing numbers,
+# and PRs updating this file are the easiest first contribution to this repo.
+# Users can override with their own file:  mizanbench simulate -p my-pricing.yaml
+#
+# VERIFICATION NOTES (2026-08-13)
+#   Anthropic  — platform.claude.com/docs/en/about-claude/pricing
+#   OpenAI     — openai.com GPT-5.6 launch post + published price page
+#   Google     — ai.google.dev/gemini-api/docs/pricing
+#   DeepSeek / Groq / Together — NOT re-verified this round; carried forward
+#                from the 2026-07-27 catalog. Treat as indicative.
+#
+#   Corrected this round (were wrong, not merely stale):
+#     gpt-5.6-terra  was 2.50 / 15.00  ->  2.00 / 12.00
+#     gpt-5.6-luna   was 1.00 /  6.00  ->  0.20 /  1.20   (output was 5x high)
+#
+#   Known modelling limit: gemini-2.5-pro is priced in two bands by prompt
+#   size (<=200k vs >200k input tokens: 1.25/10.00 vs 2.50/15.00). This flat
+#   catalog cannot express that; the <=200k band is used. Long-context Pro
+#   workloads will be UNDER-estimated here.
+# =============================================================================
+as_of: "2026-08-13"
+currency: USD
+unit: per_1M_tokens
+
+models:
+  # ---- OpenAI ----
+  gpt-5.6-sol:        { provider: openai,    input: 5.00,  output: 30.00, tier: frontier }
+  gpt-5.6-terra:      { provider: openai,    input: 2.00,  output: 12.00, tier: mid }
+  gpt-5.6-luna:       { provider: openai,    input: 0.20,  output: 1.20,  tier: nano }
+  gpt-5.4:            { provider: openai,    input: 2.50,  output: 15.00, tier: mid }
+  gpt-5.4-mini:       { provider: openai,    input: 0.75,  output: 4.50,  tier: small }
+  gpt-5.4-nano:       { provider: openai,    input: 0.20,  output: 1.25,  tier: nano }
+
+  # ---- Anthropic ----
+  claude-fable-5:     { provider: anthropic, input: 10.00, output: 50.00, tier: frontier }
+  claude-mythos-5:    { provider: anthropic, input: 10.00, output: 50.00, tier: frontier }
+  claude-opus-5:      { provider: anthropic, input: 5.00,  output: 25.00, tier: frontier }
+  claude-opus-4.8:    { provider: anthropic, input: 5.00,  output: 25.00, tier: frontier }
+  claude-sonnet-5:    { provider: anthropic, input: 2.00,  output: 10.00, tier: mid }
+  claude-sonnet-4.6:  { provider: anthropic, input: 3.00,  output: 15.00, tier: mid }
+  claude-haiku-4.5:   { provider: anthropic, input: 1.00,  output: 5.00,  tier: small }
+
+  # ---- Google ----
+  gemini-2.5-pro:     { provider: google,    input: 1.25,  output: 10.00, tier: mid }
+  gemini-2.5-flash:   { provider: google,    input: 0.30,  output: 2.50,  tier: small }
+  gemini-2.5-flash-lite: { provider: google, input: 0.10,  output: 0.40,  tier: nano }
+
+  # ---- Open-weight / budget hosts (not re-verified 2026-08-13) ----
+  deepseek-v4-pro:    { provider: deepseek,  input: 0.435, output: 0.87,  tier: small }
+  deepseek-v4-flash:  { provider: deepseek,  input: 0.14,  output: 0.28,  tier: nano }
+  llama-3.1-8b-groq:  { provider: groq,      input: 0.05,  output: 0.08,  tier: nano }
+  lfm2-24b-together:  { provider: together,  input: 0.03,  output: 0.12,  tier: nano }
