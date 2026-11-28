@@ -50,9 +50,11 @@
 #   llama-3.1-8b-groq: NOT re-verified. Groq now lists llama-3.1-8b-instant as
 #   Enterprise / "Contact Sales" with no public price; the 0.1.1 price is
 #   carried with the date it entered the catalog. Treat as indicative.
-#   Tier for hosted (Groq, Together) entries is set by input price:
-#   <0.25 nano, <1 small, <3 mid, >=3 frontier. First-party entries follow
-#   their model family.
+#   lfm2-24b-together removed: Together no longer lists it. No Together
+#   models are catalogued in this release.
+#   Tier for hosted (Groq) entries is set by input price: <0.25 nano,
+#   <1 small, <3 mid, >=3 frontier. First-party entries follow their model
+#   family.
 # =============================================================================
 as_of: "2026-11-28"
 currency: USD
@@ -105,26 +107,7 @@ models:
   gpt-oss-20b-groq:   { provider: groq,      input: 0.075, output: 0.30,  tier: nano,     source: "https://console.groq.com/docs/models", verified: "2026-11-28" }
   llama-3.1-8b-groq:  { provider: groq,      input: 0.05,  output: 0.08,  tier: nano,     source: "https://console.groq.com/docs/models", verified: "2026-07-27" }  # NOT re-verified, see NOTES
 
-  # ---- Together ----  https://www.together.ai/pricing  (serverless; cross-checked against docs.together.ai/docs/serverless/models)
-  kimi-k3-together:          { provider: together, input: 3.00,  output: 15.00, tier: frontier, source: "https://www.together.ai/pricing", verified: "2026-11-28" }
-  qwen3.7-max-together:      { provider: together, input: 2.50,  output: 7.50,  tier: mid,   source: "https://www.together.ai/pricing", verified: "2026-11-28" }
-  kimi-k3.1-pro-together:    { provider: together, input: 2.00,  output: 10.00, tier: mid,   source: "https://www.together.ai/pricing", verified: "2026-11-28" }
-  qwen4-max-together:        { provider: together, input: 1.50,  output: 4.50,  tier: mid,   source: "https://www.together.ai/pricing", verified: "2026-11-28" }
-  glm-5.3-together:          { provider: together, input: 1.40,  output: 4.40,  tier: mid,   source: "https://www.together.ai/pricing", verified: "2026-11-28" }
-  glm-5.2-together:          { provider: together, input: 1.40,  output: 4.40,  tier: mid,   source: "https://www.together.ai/pricing", verified: "2026-11-28" }
-  deepseek-v4-pro-together:  { provider: together, input: 1.32,  output: 3.96,  tier: mid,   source: "https://www.together.ai/pricing", verified: "2026-11-28" }
-  muse-spark-open-816b-together: { provider: together, input: 1.25, output: 4.25, tier: mid, source: "https://www.together.ai/pricing", verified: "2026-11-28" }
-  hy4-together:              { provider: together, input: 0.834, output: 2.501, tier: small, source: "https://docs.together.ai/docs/serverless/models", verified: "2026-11-28" }
-  glimpse-1.0-together:      { provider: together, input: 0.60,  output: 3.00,  tier: small, source: "https://www.together.ai/pricing", verified: "2026-11-28" }
-  qwen3.6-plus-together:     { provider: together, input: 0.50,  output: 3.00,  tier: small, source: "https://www.together.ai/pricing", verified: "2026-11-28" }
-  beam-1.0-501b-together:    { provider: together, input: 0.40,  output: 1.20,  tier: small, source: "https://www.together.ai/pricing", verified: "2026-11-28" }
-  muse-glimmer-30b-together: { provider: together, input: 0.35,  output: 1.50,  tier: small, source: "https://www.together.ai/pricing", verified: "2026-11-28" }
-  qwen3.7-plus-together:     { provider: together, input: 0.32,  output: 1.28,  tier: small, source: "https://www.together.ai/pricing", verified: "2026-11-28" }
-  deepseek-v4.1-flash-together: { provider: together, input: 0.30, output: 1.20, tier: small, source: "https://www.together.ai/pricing", verified: "2026-11-28" }
-  inkling-2-small-together:  { provider: together, input: 0.30,  output: 1.00,  tier: small, source: "https://www.together.ai/pricing", verified: "2026-11-28" }
-  qwen3.5-9b-together:       { provider: together, input: 0.17,  output: 0.25,  tier: nano,  source: "https://www.together.ai/pricing", verified: "2026-11-28" }
-  gpt-oss-120b-together:     { provider: together, input: 0.15,  output: 0.60,  tier: nano,  source: "https://www.together.ai/pricing", verified: "2026-11-28" }
-  minimax-m3.1-flash-together: { provider: together, input: 0.15, output: 0.60, tier: nano,  source: "https://www.together.ai/pricing", verified: "2026-11-28" }
-  glm-5.3-flash-together:    { provider: together, input: 0.15,  output: 0.50,  tier: nano,  source: "https://www.together.ai/pricing", verified: "2026-11-28" }
-  nemotron-3.5-super-vl-together: { provider: together, input: 0.15, output: 0.50, tier: nano, source: "https://www.together.ai/pricing", verified: "2026-11-28" }
-  qwen3.8-flash-together:    { provider: together, input: 0.15,  output: 0.47,  tier: nano,  source: "https://www.together.ai/pricing", verified: "2026-11-28" }
+  # ---- Together ----  https://www.together.ai/pricing
+  # No entries in this release. lfm2-24b-together (the only 0.1.1 entry) is no
+  # longer listed by Together and was removed; Together's current serverless
+  # models are not catalogued here. Supply them in your own pricing file.

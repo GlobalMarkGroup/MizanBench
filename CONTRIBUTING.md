@@ -26,14 +26,21 @@ Updating it doesn't require touching any simulation logic:
    cost estimate the tool produces.
 4. Bump the top-level `as_of:` date to the date you verified the prices,
    in `YYYY-MM-DD` format.
-5. If you're adding a new model, also set `provider` and a `tier` (`nano`,
+5. On every entry you add or re-check, set `source` to the https URL of the
+   provider page you read the price from, and `verified` to the date you
+   read it there (`YYYY-MM-DD`, not later than `as_of`). An entry you could
+   not re-check keeps its old `verified` date. `mizanbench models` shows
+   this date on every row.
+6. If you're adding a new model, also set `provider` and a `tier` (`nano`,
    `small`, `mid`, or `frontier`) so it slots correctly into cascade and mix
    scenarios.
 
 CI runs [`scripts/validate_pricing.py`](scripts/validate_pricing.py) on every
-PR to catch structural mistakes (missing fields, non-positive prices, a
-malformed `as_of` date) — it does not and cannot verify that a price is
-*correct*. That's what the source-URL requirement is for.
+PR to catch structural mistakes (missing fields, non-positive or non-finite
+prices, a malformed `as_of` date, and in the bundled catalogue a missing
+`source` or `verified`) — it does not and cannot verify that a price is
+*correct*. That's what the source-URL requirement is for. Your own pricing
+files (`mizanbench -p ...`) may leave out `source` and `verified`.
 
 ## Code PRs
 

@@ -67,6 +67,10 @@ public price. It keeps its 0.1.1 price and its old `verified` date
 
 - `lfm2-24b-together` — Together no longer lists the model.
 
+No Together models are catalogued in 0.1.2: the removal above was the only
+Together entry, and Together's current serverless models were not added.
+Put them in your own pricing file if you need them.
+
 **Added**
 
 | Model | Price | Note |
@@ -88,28 +92,6 @@ public price. It keeps its 0.1.1 price and its old `verified` date
 | `gemini-3.5-flash-lite` | 0.30 / 2.50 | |
 | `gpt-oss-120b-groq` | 0.15 / 0.60 | |
 | `gpt-oss-20b-groq` | 0.075 / 0.30 | |
-| `kimi-k3-together` | 3.00 / 15.00 | |
-| `qwen3.7-max-together` | 2.50 / 7.50 | |
-| `kimi-k3.1-pro-together` | 2.00 / 10.00 | |
-| `qwen4-max-together` | 1.50 / 4.50 | |
-| `glm-5.3-together` | 1.40 / 4.40 | |
-| `glm-5.2-together` | 1.40 / 4.40 | |
-| `deepseek-v4-pro-together` | 1.32 / 3.96 | |
-| `muse-spark-open-816b-together` | 1.25 / 4.25 | |
-| `hy4-together` | 0.834 / 2.501 | |
-| `glimpse-1.0-together` | 0.60 / 3.00 | |
-| `qwen3.6-plus-together` | 0.50 / 3.00 | |
-| `beam-1.0-501b-together` | 0.40 / 1.20 | |
-| `muse-glimmer-30b-together` | 0.35 / 1.50 | |
-| `qwen3.7-plus-together` | 0.32 / 1.28 | |
-| `deepseek-v4.1-flash-together` | 0.30 / 1.20 | |
-| `inkling-2-small-together` | 0.30 / 1.00 | |
-| `qwen3.5-9b-together` | 0.17 / 0.25 | |
-| `gpt-oss-120b-together` | 0.15 / 0.60 | |
-| `minimax-m3.1-flash-together` | 0.15 / 0.60 | |
-| `glm-5.3-flash-together` | 0.15 / 0.50 | |
-| `nemotron-3.5-super-vl-together` | 0.15 / 0.50 | |
-| `qwen3.8-flash-together` | 0.15 / 0.47 | |
 
 **Worth knowing**
 
