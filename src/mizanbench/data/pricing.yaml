@@ -1,56 +1,130 @@
 # =============================================================================
 # Model pricing catalog — USD per 1 MILLION tokens.
 #
-# as_of: 2026-08-13  (verified against provider primary sources, see NOTES)
+# as_of: 2026-11-28  (every entry re-checked against its provider's own page,
+#                     except where `verified` is older — see NOTES)
 # PRICES CHANGE OFTEN. Verify against provider pages before publishing numbers,
 # and PRs updating this file are the easiest first contribution to this repo.
-# Users can override with their own file:  mizanbench simulate -p my-pricing.yaml
+# Users can override with their own file:  mizanbench -p my-pricing.yaml simulate ...
 #
-# VERIFICATION NOTES (2026-08-13)
-#   Anthropic  — platform.claude.com/docs/en/about-claude/pricing
-#   OpenAI     — openai.com GPT-5.6 launch post + published price page
-#   Google     — ai.google.dev/gemini-api/docs/pricing
-#   DeepSeek / Groq / Together — NOT re-verified this round; carried forward
-#                from the 2026-07-27 catalog. Treat as indicative.
+# Each entry carries `source` (the provider page the price was read from) and
+# `verified` (the date it was last checked there). scripts/validate_pricing.py
+# requires both in this file; users' own pricing files may omit them.
 #
-#   Corrected this round (were wrong, not merely stale):
-#     gpt-5.6-terra  was 2.50 / 15.00  ->  2.00 / 12.00
-#     gpt-5.6-luna   was 1.00 /  6.00  ->  0.20 /  1.20   (output was 5x high)
+# WHAT A PRICE HERE MEANS
+#   The standard, pay-as-you-go, global-routing price for text input and
+#   output. Left out everywhere: batch, flex, cache read/write, fast/priority
+#   or "Fast" variants, regional / data-residency / US-only uplifts, and
+#   promotional or introductory prices. Where a provider prices by time of day
+#   (DeepSeek), the full (peak) rate is entered and the off-peak discount is
+#   left out, so those costs are an upper bound.
 #
-#   Known modelling limit: gemini-2.5-pro is priced in two bands by prompt
-#   size (<=200k vs >200k input tokens: 1.25/10.00 vs 2.50/15.00). This flat
-#   catalog cannot express that; the <=200k band is used. Long-context Pro
-#   workloads will be UNDER-estimated here.
+# NOTES (2026-11-28)
+#   Banded models. A flat catalog cannot express a price that depends on
+#   prompt size; the LOWEST band is entered and workloads above the limit are
+#   UNDER-estimated. New banded entries carry the band in their name (-le<N>k);
+#   entries that predate this rule keep their names so workload files still
+#   resolve:
+#     claude-haiku-5.5-le100k  <=100k prompt tokens 0.10/0.50; >100k 0.50/2.50
+#     gpt-6.2-astra-le272k     <=272k input tokens  8.00/40.00; >272k 16.00/60.00
+#     gpt-6.2-sol-le272k       <=272k 2.00/10.00;   >272k 4.00/15.00
+#     gpt-6.1-terra-le272k     <=272k 1.00/5.00;    >272k 2.00/7.50
+#     gpt-6-luna-le272k        <=272k 0.10/0.50;    >272k 0.20/0.75
+#     gpt-5.6-sol, gpt-5.6-terra, gpt-5.6-luna, gpt-5.4
+#                              <=272k as entered;   >272k 2x input, 1.5x output
+#     gemini-2.5-pro           <=200k 1.25/10.00;   >200k 2.50/15.00
+#
+#   gpt-5.6-sol. OpenAI shows a promotional 4.00/20.00 "until November 30,
+#   2026", described as a 20% input and 33% output reduction; the list price
+#   that implies, 5.00/30.00, is entered.
+#   gemini-4-carbon, gemini-4-argon. Introductory 2.00/10.00 through
+#   2026-11-30 left out; the 4.00/20.00 Google states from 2026-12-01 is
+#   entered. gemini-3.8-flash: introductory 0.75/3.75 through 2026-12-31 left
+#   out; 1.50/7.50 from 2027-01-01 entered.
+#   gemini-2.5-pro and gemini-2.5-flash are deprecated. From 2026-12-01 Google
+#   routes their requests to gemini-3.8-flash and gemini-3.5-flash-lite and
+#   bills them at those models' rates.
+#   gemini-2.5-flash: text/image/video input price; audio input is 1.00.
+#   deepseek-v4-flash is a legacy name: DeepSeek has retired the model, serves
+#   the name with DeepSeek-V4.1-Flash and bills it at the deepseek-flash price.
+#   llama-3.1-8b-groq: NOT re-verified. Groq now lists llama-3.1-8b-instant as
+#   Enterprise / "Contact Sales" with no public price; the 0.1.1 price is
+#   carried with the date it entered the catalog. Treat as indicative.
+#   Tier for hosted (Groq, Together) entries is set by input price:
+#   <0.25 nano, <1 small, <3 mid, >=3 frontier. First-party entries follow
+#   their model family.
 # =============================================================================
-as_of: "2026-08-13"
+as_of: "2026-11-28"
 currency: USD
 unit: per_1M_tokens
 
 models:
-  # ---- OpenAI ----
-  gpt-5.6-sol:        { provider: openai,    input: 5.00,  output: 30.00, tier: frontier }
-  gpt-5.6-terra:      { provider: openai,    input: 2.00,  output: 12.00, tier: mid }
-  gpt-5.6-luna:       { provider: openai,    input: 0.20,  output: 1.20,  tier: nano }
-  gpt-5.4:            { provider: openai,    input: 2.50,  output: 15.00, tier: mid }
-  gpt-5.4-mini:       { provider: openai,    input: 0.75,  output: 4.50,  tier: small }
-  gpt-5.4-nano:       { provider: openai,    input: 0.20,  output: 1.25,  tier: nano }
+  # ---- OpenAI ----  https://developers.openai.com/api/docs/pricing
+  gpt-6.2-astra-le272k: { provider: openai,    input: 8.00,  output: 40.00, tier: frontier, source: "https://developers.openai.com/api/docs/pricing", verified: "2026-11-28" }
+  gpt-6.2-sol-le272k:   { provider: openai,    input: 2.00,  output: 10.00, tier: mid,      source: "https://developers.openai.com/api/docs/pricing", verified: "2026-11-28" }
+  gpt-6.1-terra-le272k: { provider: openai,    input: 1.00,  output: 5.00,  tier: mid,      source: "https://developers.openai.com/api/docs/pricing", verified: "2026-11-28" }
+  gpt-6-luna-le272k:    { provider: openai,    input: 0.10,  output: 0.50,  tier: nano,     source: "https://developers.openai.com/api/docs/pricing", verified: "2026-11-28" }
+  gpt-5.6-sol:        { provider: openai,    input: 5.00,  output: 30.00, tier: frontier, source: "https://developers.openai.com/api/docs/models/gpt-5.6-sol", verified: "2026-11-28" }
+  gpt-5.6-terra:      { provider: openai,    input: 2.00,  output: 12.00, tier: mid,      source: "https://developers.openai.com/api/docs/pricing", verified: "2026-11-28" }
+  gpt-5.6-luna:       { provider: openai,    input: 0.20,  output: 1.20,  tier: nano,     source: "https://developers.openai.com/api/docs/pricing", verified: "2026-11-28" }
+  gpt-5.4:            { provider: openai,    input: 2.50,  output: 15.00, tier: mid,      source: "https://developers.openai.com/api/docs/pricing", verified: "2026-11-28" }
+  gpt-5.4-mini:       { provider: openai,    input: 0.75,  output: 4.50,  tier: small,    source: "https://developers.openai.com/api/docs/pricing", verified: "2026-11-28" }
+  gpt-5.4-nano:       { provider: openai,    input: 0.20,  output: 1.25,  tier: nano,     source: "https://developers.openai.com/api/docs/pricing", verified: "2026-11-28" }
 
-  # ---- Anthropic ----
-  claude-fable-5:     { provider: anthropic, input: 10.00, output: 50.00, tier: frontier }
-  claude-mythos-5:    { provider: anthropic, input: 10.00, output: 50.00, tier: frontier }
-  claude-opus-5:      { provider: anthropic, input: 5.00,  output: 25.00, tier: frontier }
-  claude-opus-4.8:    { provider: anthropic, input: 5.00,  output: 25.00, tier: frontier }
-  claude-sonnet-5:    { provider: anthropic, input: 2.00,  output: 10.00, tier: mid }
-  claude-sonnet-4.6:  { provider: anthropic, input: 3.00,  output: 15.00, tier: mid }
-  claude-haiku-4.5:   { provider: anthropic, input: 1.00,  output: 5.00,  tier: small }
+  # ---- Anthropic ----  https://platform.claude.com/docs/en/about-claude/pricing
+  claude-fable-5.2:   { provider: anthropic, input: 8.00,  output: 40.00, tier: frontier, source: "https://platform.claude.com/docs/en/about-claude/pricing", verified: "2026-11-28" }
+  claude-mythos-5.2:  { provider: anthropic, input: 8.00,  output: 40.00, tier: frontier, source: "https://platform.claude.com/docs/en/about-claude/pricing", verified: "2026-11-28" }
+  claude-opus-5.5:    { provider: anthropic, input: 4.00,  output: 20.00, tier: frontier, source: "https://platform.claude.com/docs/en/about-claude/pricing", verified: "2026-11-28" }
+  claude-sonnet-5.5:  { provider: anthropic, input: 2.00,  output: 10.00, tier: mid,      source: "https://platform.claude.com/docs/en/about-claude/pricing", verified: "2026-11-28" }
+  claude-haiku-5.5-le100k: { provider: anthropic, input: 0.10, output: 0.50, tier: small, source: "https://platform.claude.com/docs/en/about-claude/pricing", verified: "2026-11-28" }
+  claude-fable-5:     { provider: anthropic, input: 10.00, output: 50.00, tier: frontier, source: "https://platform.claude.com/docs/en/about-claude/pricing", verified: "2026-11-28" }
+  claude-mythos-5:    { provider: anthropic, input: 10.00, output: 50.00, tier: frontier, source: "https://platform.claude.com/docs/en/about-claude/pricing", verified: "2026-11-28" }
+  claude-opus-5:      { provider: anthropic, input: 5.00,  output: 25.00, tier: frontier, source: "https://platform.claude.com/docs/en/about-claude/pricing", verified: "2026-11-28" }
+  claude-opus-4.8:    { provider: anthropic, input: 5.00,  output: 25.00, tier: frontier, source: "https://platform.claude.com/docs/en/about-claude/pricing", verified: "2026-11-28" }
+  claude-sonnet-5:    { provider: anthropic, input: 2.00,  output: 10.00, tier: mid,      source: "https://platform.claude.com/docs/en/about-claude/pricing", verified: "2026-11-28" }
+  claude-sonnet-4.6:  { provider: anthropic, input: 3.00,  output: 15.00, tier: mid,      source: "https://platform.claude.com/docs/en/about-claude/pricing", verified: "2026-11-28" }
+  claude-haiku-4.5:   { provider: anthropic, input: 1.00,  output: 5.00,  tier: small,    source: "https://platform.claude.com/docs/en/about-claude/pricing", verified: "2026-11-28" }
 
-  # ---- Google ----
-  gemini-2.5-pro:     { provider: google,    input: 1.25,  output: 10.00, tier: mid }
-  gemini-2.5-flash:   { provider: google,    input: 0.30,  output: 2.50,  tier: small }
-  gemini-2.5-flash-lite: { provider: google, input: 0.10,  output: 0.40,  tier: nano }
+  # ---- Google ----  https://aistudio.google.com/docs/pricing  (ai.google.dev/gemini-api/docs/pricing redirects here)
+  gemini-4-carbon:    { provider: google,    input: 4.00,  output: 20.00, tier: frontier, source: "https://aistudio.google.com/docs/pricing", verified: "2026-11-28" }
+  gemini-4-argon:     { provider: google,    input: 4.00,  output: 20.00, tier: frontier, source: "https://aistudio.google.com/docs/pricing", verified: "2026-11-28" }
+  gemini-4-neon:      { provider: google,    input: 3.00,  output: 15.00, tier: frontier, source: "https://aistudio.google.com/docs/pricing", verified: "2026-11-28" }
+  gemini-4-hydrogen:  { provider: google,    input: 1.50,  output: 7.50,  tier: mid,      source: "https://aistudio.google.com/docs/pricing", verified: "2026-11-28" }
+  gemini-3.8-flash:   { provider: google,    input: 1.50,  output: 7.50,  tier: small,    source: "https://aistudio.google.com/docs/pricing", verified: "2026-11-28" }
+  gemini-3.5-flash-lite: { provider: google, input: 0.30,  output: 2.50,  tier: nano,     source: "https://aistudio.google.com/docs/pricing", verified: "2026-11-28" }
+  gemini-2.5-pro:     { provider: google,    input: 1.25,  output: 10.00, tier: mid,      source: "https://aistudio.google.com/docs/pricing", verified: "2026-11-28" }
+  gemini-2.5-flash:   { provider: google,    input: 0.30,  output: 2.50,  tier: small,    source: "https://aistudio.google.com/docs/pricing", verified: "2026-11-28" }
+  gemini-2.5-flash-lite: { provider: google, input: 0.10,  output: 0.40,  tier: nano,     source: "https://aistudio.google.com/docs/pricing", verified: "2026-11-28" }
 
-  # ---- Open-weight / budget hosts (not re-verified 2026-08-13) ----
-  deepseek-v4-pro:    { provider: deepseek,  input: 0.435, output: 0.87,  tier: small }
-  deepseek-v4-flash:  { provider: deepseek,  input: 0.14,  output: 0.28,  tier: nano }
-  llama-3.1-8b-groq:  { provider: groq,      input: 0.05,  output: 0.08,  tier: nano }
-  lfm2-24b-together:  { provider: together,  input: 0.03,  output: 0.12,  tier: nano }
+  # ---- DeepSeek ----  https://api-docs.deepseek.com/quick_start/pricing  (peak rate; off-peak is half)
+  deepseek-v4-pro:    { provider: deepseek,  input: 1.32,  output: 3.96,  tier: small,    source: "https://api-docs.deepseek.com/quick_start/pricing", verified: "2026-11-28" }
+  deepseek-v4-flash:  { provider: deepseek,  input: 0.30,  output: 1.20,  tier: nano,     source: "https://api-docs.deepseek.com/quick_start/pricing", verified: "2026-11-28" }
+
+  # ---- Groq ----  https://console.groq.com/docs/models  (groq.com/pricing now redirects to the home page)
+  gpt-oss-120b-groq:  { provider: groq,      input: 0.15,  output: 0.60,  tier: nano,     source: "https://console.groq.com/docs/models", verified: "2026-11-28" }
+  gpt-oss-20b-groq:   { provider: groq,      input: 0.075, output: 0.30,  tier: nano,     source: "https://console.groq.com/docs/models", verified: "2026-11-28" }
+  llama-3.1-8b-groq:  { provider: groq,      input: 0.05,  output: 0.08,  tier: nano,     source: "https://console.groq.com/docs/models", verified: "2026-07-27" }  # NOT re-verified, see NOTES
+
+  # ---- Together ----  https://www.together.ai/pricing  (serverless; cross-checked against docs.together.ai/docs/serverless/models)
+  kimi-k3-together:          { provider: together, input: 3.00,  output: 15.00, tier: frontier, source: "https://www.together.ai/pricing", verified: "2026-11-28" }
+  qwen3.7-max-together:      { provider: together, input: 2.50,  output: 7.50,  tier: mid,   source: "https://www.together.ai/pricing", verified: "2026-11-28" }
+  kimi-k3.1-pro-together:    { provider: together, input: 2.00,  output: 10.00, tier: mid,   source: "https://www.together.ai/pricing", verified: "2026-11-28" }
+  qwen4-max-together:        { provider: together, input: 1.50,  output: 4.50,  tier: mid,   source: "https://www.together.ai/pricing", verified: "2026-11-28" }
+  glm-5.3-together:          { provider: together, input: 1.40,  output: 4.40,  tier: mid,   source: "https://www.together.ai/pricing", verified: "2026-11-28" }
+  glm-5.2-together:          { provider: together, input: 1.40,  output: 4.40,  tier: mid,   source: "https://www.together.ai/pricing", verified: "2026-11-28" }
+  deepseek-v4-pro-together:  { provider: together, input: 1.32,  output: 3.96,  tier: mid,   source: "https://www.together.ai/pricing", verified: "2026-11-28" }
+  muse-spark-open-816b-together: { provider: together, input: 1.25, output: 4.25, tier: mid, source: "https://www.together.ai/pricing", verified: "2026-11-28" }
+  hy4-together:              { provider: together, input: 0.834, output: 2.501, tier: small, source: "https://docs.together.ai/docs/serverless/models", verified: "2026-11-28" }
+  glimpse-1.0-together:      { provider: together, input: 0.60,  output: 3.00,  tier: small, source: "https://www.together.ai/pricing", verified: "2026-11-28" }
+  qwen3.6-plus-together:     { provider: together, input: 0.50,  output: 3.00,  tier: small, source: "https://www.together.ai/pricing", verified: "2026-11-28" }
+  beam-1.0-501b-together:    { provider: together, input: 0.40,  output: 1.20,  tier: small, source: "https://www.together.ai/pricing", verified: "2026-11-28" }
+  muse-glimmer-30b-together: { provider: together, input: 0.35,  output: 1.50,  tier: small, source: "https://www.together.ai/pricing", verified: "2026-11-28" }
+  qwen3.7-plus-together:     { provider: together, input: 0.32,  output: 1.28,  tier: small, source: "https://www.together.ai/pricing", verified: "2026-11-28" }
+  deepseek-v4.1-flash-together: { provider: together, input: 0.30, output: 1.20, tier: small, source: "https://www.together.ai/pricing", verified: "2026-11-28" }
+  inkling-2-small-together:  { provider: together, input: 0.30,  output: 1.00,  tier: small, source: "https://www.together.ai/pricing", verified: "2026-11-28" }
+  qwen3.5-9b-together:       { provider: together, input: 0.17,  output: 0.25,  tier: nano,  source: "https://www.together.ai/pricing", verified: "2026-11-28" }
+  gpt-oss-120b-together:     { provider: together, input: 0.15,  output: 0.60,  tier: nano,  source: "https://www.together.ai/pricing", verified: "2026-11-28" }
+  minimax-m3.1-flash-together: { provider: together, input: 0.15, output: 0.60, tier: nano,  source: "https://www.together.ai/pricing", verified: "2026-11-28" }
+  glm-5.3-flash-together:    { provider: together, input: 0.15,  output: 0.50,  tier: nano,  source: "https://www.together.ai/pricing", verified: "2026-11-28" }
+  nemotron-3.5-super-vl-together: { provider: together, input: 0.15, output: 0.50, tier: nano, source: "https://www.together.ai/pricing", verified: "2026-11-28" }
+  qwen3.8-flash-together:    { provider: together, input: 0.15,  output: 0.47,  tier: nano,  source: "https://www.together.ai/pricing", verified: "2026-11-28" }
