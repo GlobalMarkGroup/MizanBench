@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "mizanbench"
-version = "0.1.1"
+version = "0.1.2"
 description = "Open LLM cost simulator: model mix, cascade routing, and savings estimates from real workload numbers."
 readme = "README.md"
 requires-python = ">=3.10"
