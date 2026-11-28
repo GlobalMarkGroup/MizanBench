@@ -73,6 +73,93 @@ class TestValidatePricing(unittest.TestCase):
         errors = validate({"as_of": "2026-07-27", "models": {}})
         self.assertTrue(any("models" in e for e in errors))
 
+    def test_non_finite_price(self):
+        for bad in (float("inf"), float("nan")):
+            with self.subTest(value=bad):
+                doc = good_doc()
+                doc["models"]["cheap"]["input"] = bad
+                errors = validate(doc)
+                self.assertTrue(any("cheap" in e and "input" in e for e in errors), errors)
+
+
+def provenanced_doc() -> dict:
+    doc = good_doc()
+    for spec in doc["models"].values():
+        spec["source"] = "https://example.com/pricing"
+        spec["verified"] = "2026-07-27"
+    return doc
+
+
+class TestProvenance(unittest.TestCase):
+    """`source` and `verified` are optional for users' own files and required
+    in the bundled catalogue."""
+
+    def test_optional_by_default(self):
+        self.assertEqual(validate(good_doc()), [])
+
+    def test_complete_provenance_passes(self):
+        self.assertEqual(validate(provenanced_doc(), require_provenance=True), [])
+
+    def test_missing_source(self):
+        doc = provenanced_doc()
+        del doc["models"]["cheap"]["source"]
+        errors = validate(doc, require_provenance=True)
+        self.assertTrue(any("cheap" in e and "source" in e for e in errors), errors)
+
+    def test_source_must_be_a_url(self):
+        doc = provenanced_doc()
+        doc["models"]["cheap"]["source"] = "the provider's page"
+        errors = validate(doc, require_provenance=True)
+        self.assertTrue(any("cheap" in e and "source" in e for e in errors), errors)
+
+    def test_missing_verified(self):
+        doc = provenanced_doc()
+        del doc["models"]["cheap"]["verified"]
+        errors = validate(doc, require_provenance=True)
+        self.assertTrue(any("cheap" in e and "verified" in e for e in errors), errors)
+
+    def test_bad_verified_date(self):
+        doc = provenanced_doc()
+        doc["models"]["cheap"]["verified"] = "last week"
+        errors = validate(doc, require_provenance=True)
+        self.assertTrue(any("cheap" in e and "verified" in e for e in errors), errors)
+
+    def test_verified_after_as_of(self):
+        doc = provenanced_doc()
+        doc["models"]["cheap"]["verified"] = "2026-08-01"
+        errors = validate(doc, require_provenance=True)
+        self.assertTrue(any("cheap" in e and "verified" in e for e in errors), errors)
+
+    def test_yaml_date_object_accepted(self):
+        import datetime
+        doc = provenanced_doc()
+        doc["models"]["cheap"]["verified"] = datetime.date(2026, 7, 1)
+        self.assertEqual(validate(doc, require_provenance=True), [])
+
+    def test_bundled_catalog_has_provenance(self):
+        import yaml
+        path = Path(__file__).resolve().parent.parent / "src/mizanbench/data/pricing.yaml"
+        doc = yaml.safe_load(path.read_text())
+        self.assertEqual(validate(doc, require_provenance=True), [])
+
+    def test_main_requires_provenance_for_bundled_catalog_only(self):
+        import contextlib
+        import io
+        import tempfile
+        import yaml
+        import validate_pricing
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "custom.yaml"
+            path.write_text(yaml.safe_dump(good_doc()))
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(validate_pricing.main(["validate_pricing.py", str(path)]), 0)
+                original = validate_pricing.DEFAULT_PATH
+                validate_pricing.DEFAULT_PATH = path
+                try:
+                    self.assertEqual(validate_pricing.main(["validate_pricing.py"]), 1)
+                finally:
+                    validate_pricing.DEFAULT_PATH = original
+
 
 if __name__ == "__main__":
     unittest.main()
