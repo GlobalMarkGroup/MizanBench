@@ -70,10 +70,14 @@ optimistic guess here produces optimistic savings.
 ## Pricing catalog
 
 `src/mizanbench/data/pricing.yaml` ships with prices **as of 2026-11-28** (USD
-per 1M tokens) for OpenAI, Anthropic, Google, DeepSeek and Groq models. Each entry records the provider page it was read from (`source`) and
-the date it was last checked there (`verified`); `mizanbench models` shows
-that date, and an entry that could not be re-checked keeps its older date.
-Prices change often:
+per 1M tokens) for OpenAI, Anthropic, Google, DeepSeek and Groq models. Each
+entry records the provider page behind its price (`source`) and the date it
+was last checked there (`verified`); `mizanbench models` shows that date.
+Not every price was re-read that day: one entry that could not be re-checked
+keeps its older date, and one list price is calculated from a provider's
+stated discount. The notes at the top of the file say which, and record
+every modelling limit (price bands, DeepSeek's peak rate). Prices change
+often:
 
 - override with your own file: `mizanbench -p my-pricing.yaml simulate ...`
 - or better, **send a PR updating the catalog** — it's the easiest first
@@ -96,7 +100,8 @@ print(result.monthly_cost, result.per_request_cost)
 ## Tests
 
 ```bash
-PYTHONPATH=src python -m unittest discover -s tests   # stdlib, no deps
+pip install pyyaml        # or: pip install -e .  The tests need the one dependency.
+PYTHONPATH=src python -m unittest discover -s tests   # stdlib unittest
 # or: pytest
 ```
 

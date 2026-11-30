@@ -5,7 +5,11 @@ All notable changes to MizanBench. Prices are USD per 1M tokens, written
 
 ## 0.1.2 — unreleased
 
-A correctness release. Valid inputs compute exactly what 0.1.1 computed.
+A correctness release. A valid input gives the same result it gave in 0.1.1
+at the same prices. A workload that names a model whose catalogue price
+changed in this release (`deepseek-v4-pro`, `deepseek-v4-flash`) gives a
+different total, and one that names the removed `lfm2-24b-together` no
+longer runs.
 
 ### Fixed
 
@@ -19,20 +23,33 @@ A correctness release. Valid inputs compute exactly what 0.1.1 computed.
   - negative or non-finite (`nan`, `inf`) `requests_per_day`,
     `avg_input_tokens`, `avg_output_tokens` or `days`; zero
     `requests_per_day` or `days`; zero tokens on both input and output;
+    `requests_per_day` x `days` too large to compute;
+  - an integer too large for a float (a 310-digit YAML integer, say) in a
+    workload field, a price, a mix share or a `resolve_rate` (was an
+    `OverflowError`);
   - a mix share below 0 or above 1 (previously `1.5` and `-0.5` passed the
     sum check), or non-finite;
-  - a non-finite `resolve_rate` on any cascade tier, including the final
-    tier, whose stated rate is otherwise still ignored;
+  - a non-finite `resolve_rate` on any cascade tier. Every tier but the last
+    needs a finite `resolve_rate` within [0, 1]. The final tier accepts any
+    finite rate and ignores it, resolving all remaining traffic, as in
+    0.1.1;
   - a missing `resolve_rate` on a non-final cascade tier (was a `KeyError`);
-  - an empty or missing `scenarios` list (was a bare `ValueError` from
-    `max()`);
+  - an empty `scenarios` list (was an `IndexError`) or a missing one (was a
+    `KeyError`);
   - more than one scenario marked `baseline: true` (previously the last one
     won);
   - a price in a pricing file that is negative, zero, non-finite or not a
-    number.
+    number;
+  - an `as_of` or `verified` date in a pricing file that is not a real date
+    written exactly `YYYY-MM-DD` (`20261128` and `2026-02-30` are both
+    rejected).
+- The scenario checks apply the same way through the library's
+  `run_scenarios()` as through a workload file.
 - The CLI also reports a missing file, malformed YAML, an unknown model and
   an unknown scenario type as one line instead of a traceback.
-- `scripts/validate_pricing.py` now rejects an infinite price.
+- `scripts/validate_pricing.py` now rejects an infinite price, reports an
+  integer price too large for a float instead of crashing, and accepts only
+  real `YYYY-MM-DD` dates (on Python 3.11+ it had also accepted `20261128`).
 
 ### Added
 
@@ -46,10 +63,20 @@ A correctness release. Valid inputs compute exactly what 0.1.1 computed.
 
 ### Catalogue (as of 2026-11-28)
 
-Every entry was re-read on its provider's own pricing page. The catalogue
-enters the standard pay-as-you-go text price and leaves out batch, flex,
-cache, fast/priority, regional and promotional prices. Banded models enter
-their lowest band; new banded entries carry the band in their name.
+Every entry was re-read on its provider's own page on 2026-11-28, with two
+exceptions:
+
+- `gpt-5.6-sol` (5.00 / 30.00) is a list price calculated from OpenAI's
+  page, which shows only a promotional 4.00 / 20.00 and states it as a 20%
+  input and 33% output reduction.
+- `llama-3.1-8b-groq` is carried forward from 2026-07-27: Groq lists the
+  model as Enterprise ("Contact Sales") with no public price, so it could not
+  be re-verified. Treat it as indicative.
+
+The catalogue enters the standard pay-as-you-go text price and leaves out
+batch, flex, cache, fast/priority, regional and promotional prices. Banded
+models enter their lowest band; new banded entries carry the band in their
+name.
 
 **Price changes**
 
@@ -58,10 +85,13 @@ their lowest band; new banded entries carry the band in their name.
 | `deepseek-v4-pro` | 0.435 / 0.87 | 1.32 / 3.96 | DeepSeek now prices by time of day; the peak rate is entered (off-peak is half) |
 | `deepseek-v4-flash` | 0.14 / 0.28 | 0.30 / 1.20 | Model retired; DeepSeek serves the name with DeepSeek-V4.1-Flash at the `deepseek-flash` peak rate |
 
-All other 0.1.1 prices are unchanged. `llama-3.1-8b-groq` could **not** be
-re-verified: Groq lists the model as Enterprise ("Contact Sales") with no
-public price. It keeps its 0.1.1 price and its old `verified` date
-(2026-07-27).
+DeepSeek prices every model by time of day. Both DeepSeek entries are the
+**peak** rate, so they are an upper bound; the off-peak rate is half of it.
+If your traffic runs off-peak, supply a custom pricing file with
+`mizanbench -p my-pricing.yaml simulate ...`.
+
+All other 0.1.1 prices are unchanged; `llama-3.1-8b-groq` keeps its 0.1.1
+price and its old `verified` date (2026-07-27), as above.
 
 **Removed** — this breaks any workload file that names it:
 
@@ -109,8 +139,7 @@ Put them in your own pricing file if you need them.
 ### Changed
 
 - An input that 0.1.1 accepted and that is listed under *Fixed* now stops
-  the run. That includes a final cascade tier stating a `resolve_rate`
-  outside [0, 1], which 0.1.1 ignored.
+  the run, with one error line instead of a wrong number or a traceback.
 
 ## 0.1.1 — 2026-08-14
 

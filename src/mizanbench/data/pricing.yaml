@@ -1,8 +1,10 @@
 # =============================================================================
 # Model pricing catalog — USD per 1 MILLION tokens.
 #
-# as_of: 2026-11-28  (every entry re-checked against its provider's own page,
-#                     except where `verified` is older — see NOTES)
+# as_of: 2026-11-28  (re-checked on each provider's own page that day, except
+#                     gpt-5.6-sol, a list price calculated from OpenAI's
+#                     stated discount, and llama-3.1-8b-groq, carried forward
+#                     from 2026-07-27 with no public price — see NOTES)
 # PRICES CHANGE OFTEN. Verify against provider pages before publishing numbers,
 # and PRs updating this file are the easiest first contribution to this repo.
 # Users can override with their own file:  mizanbench -p my-pricing.yaml simulate ...
@@ -16,8 +18,7 @@
 #   output. Left out everywhere: batch, flex, cache read/write, fast/priority
 #   or "Fast" variants, regional / data-residency / US-only uplifts, and
 #   promotional or introductory prices. Where a provider prices by time of day
-#   (DeepSeek), the full (peak) rate is entered and the off-peak discount is
-#   left out, so those costs are an upper bound.
+#   (DeepSeek), the peak rate is entered, so those costs are an upper bound.
 #
 # NOTES (2026-11-28)
 #   Banded models. A flat catalog cannot express a price that depends on
@@ -45,6 +46,10 @@
 #   routes their requests to gemini-3.8-flash and gemini-3.5-flash-lite and
 #   bills them at those models' rates.
 #   gemini-2.5-flash: text/image/video input price; audio input is 1.00.
+#   DeepSeek prices by time of day: peak 01:00-04:00 and 06:00-10:00 UTC,
+#   Monday to Friday; every other hour is off-peak at half the peak rate.
+#   Both DeepSeek entries are the PEAK rate and so an upper bound. If your
+#   traffic runs off-peak, supply a custom pricing file (mizanbench -p ...).
 #   deepseek-v4-flash is a legacy name: DeepSeek has retired the model, serves
 #   the name with DeepSeek-V4.1-Flash and bills it at the deepseek-flash price.
 #   llama-3.1-8b-groq: NOT re-verified. Groq now lists llama-3.1-8b-instant as
@@ -98,7 +103,7 @@ models:
   gemini-2.5-flash:   { provider: google,    input: 0.30,  output: 2.50,  tier: small,    source: "https://aistudio.google.com/docs/pricing", verified: "2026-11-28" }
   gemini-2.5-flash-lite: { provider: google, input: 0.10,  output: 0.40,  tier: nano,     source: "https://aistudio.google.com/docs/pricing", verified: "2026-11-28" }
 
-  # ---- DeepSeek ----  https://api-docs.deepseek.com/quick_start/pricing  (peak rate; off-peak is half)
+  # ---- DeepSeek ----  https://api-docs.deepseek.com/quick_start/pricing  (peak rate = upper bound; off-peak is half; see NOTES)
   deepseek-v4-pro:    { provider: deepseek,  input: 1.32,  output: 3.96,  tier: small,    source: "https://api-docs.deepseek.com/quick_start/pricing", verified: "2026-11-28" }
   deepseek-v4-flash:  { provider: deepseek,  input: 0.30,  output: 1.20,  tier: nano,     source: "https://api-docs.deepseek.com/quick_start/pricing", verified: "2026-11-28" }
 
