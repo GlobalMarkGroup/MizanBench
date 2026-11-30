@@ -1,7 +1,8 @@
 # =============================================================================
 # Model pricing catalog — USD per 1 MILLION tokens.
 #
-# as_of: 2026-11-28  (re-checked on each provider's own page that day, except
+# as_of: 2026-11-30  (every entry re-checked on its provider's own page on
+#                     2026-11-28, gemini-2.5-pro again on 2026-11-30, except
 #                     gpt-5.6-sol, a list price calculated from OpenAI's
 #                     stated discount, and llama-3.1-8b-groq, carried forward
 #                     from 2026-07-27 with no public price — see NOTES)
@@ -20,7 +21,14 @@
 #   promotional or introductory prices. Where a provider prices by time of day
 #   (DeepSeek), the peak rate is entered, so those costs are an upper bound.
 #
-# NOTES (2026-11-28)
+# NOTES (2026-11-30)
+#   Selection rule. For each provider only the newest version of each model
+#   family is added. Older versions the provider still lists (for example
+#   GPT-5.2; Claude Fable 5.1, Mythos 5.1, Opus 4.7 and 4.6; Gemini 3.6 Flash
+#   and 3.1 Flash-Lite) are not added. Entries already in the catalog are
+#   kept, re-priced, while the provider still lists them, so existing
+#   workload files keep running.
+#
 #   Banded models. A flat catalog cannot express a price that depends on
 #   prompt size; the LOWEST band is entered and workloads above the limit are
 #   UNDER-estimated. New banded entries carry the band in their name (-le<N>k);
@@ -33,7 +41,6 @@
 #     gpt-6-luna-le272k        <=272k 0.10/0.50;    >272k 0.20/0.75
 #     gpt-5.6-sol, gpt-5.6-terra, gpt-5.6-luna, gpt-5.4
 #                              <=272k as entered;   >272k 2x input, 1.5x output
-#     gemini-2.5-pro           <=200k 1.25/10.00;   >200k 2.50/15.00
 #
 #   gpt-5.6-sol. OpenAI shows a promotional 4.00/20.00 "until November 30,
 #   2026", described as a 20% input and 33% output reduction; the list price
@@ -42,12 +49,20 @@
 #   2026-11-30 left out; the 4.00/20.00 Google states from 2026-12-01 is
 #   entered. gemini-3.8-flash: introductory 0.75/3.75 through 2026-12-31 left
 #   out; 1.50/7.50 from 2027-01-01 entered.
-#   gemini-2.5-pro and gemini-2.5-flash are deprecated. From 2026-12-01 Google
-#   routes their requests to gemini-3.8-flash and gemini-3.5-flash-lite and
-#   bills them at those models' rates.
+#   gemini-2.5-pro is now an alias billed at Gemini 3.8 Flash rates: from
+#   2026-12-01 Google routes every gemini-2.5-pro request to gemini-3.8-flash
+#   and bills it at that model's rates (aistudio.google.com/docs/pricing and
+#   /docs/deprecations, read 2026-11-30). The entry is kept so workload files
+#   still run, at gemini-3.8-flash's standing 1.50/7.50 (was 1.25/10.00 with
+#   a >200k band); the introductory 0.75/3.75 through 2026-12-31 is left out,
+#   as for gemini-3.8-flash.
+#   gemini-2.5-flash is deprecated too: from 2026-12-01 Google routes it to
+#   gemini-3.5-flash-lite and bills it at that model's rates, which today
+#   equal its own text price (0.30/2.50).
 #   gemini-2.5-flash: text/image/video input price; audio input is 1.00.
 #   DeepSeek prices by time of day: peak 01:00-04:00 and 06:00-10:00 UTC,
-#   Monday to Friday; every other hour is off-peak at half the peak rate.
+#   Monday to Friday; every other hour is off-peak at half the peak rate,
+#   including weekends, and Chinese public holidays are off-peak all day.
 #   Both DeepSeek entries are the PEAK rate and so an upper bound. If your
 #   traffic runs off-peak, supply a custom pricing file (mizanbench -p ...).
 #   deepseek-v4-flash is a legacy name: DeepSeek has retired the model, serves
@@ -55,13 +70,16 @@
 #   llama-3.1-8b-groq: NOT re-verified. Groq now lists llama-3.1-8b-instant as
 #   Enterprise / "Contact Sales" with no public price; the 0.1.1 price is
 #   carried with the date it entered the catalog. Treat as indicative.
+#   Claude Mythos models (claude-mythos-5, claude-mythos-5.2) need access
+#   approval from Anthropic before they can be used; their pricing page marks
+#   them "Verification required".
 #   lfm2-24b-together removed: Together no longer lists it. No Together
 #   models are catalogued in this release.
 #   Tier for hosted (Groq) entries is set by input price: <0.25 nano,
 #   <1 small, <3 mid, >=3 frontier. First-party entries follow their model
 #   family.
 # =============================================================================
-as_of: "2026-11-28"
+as_of: "2026-11-30"
 currency: USD
 unit: per_1M_tokens
 
@@ -99,7 +117,7 @@ models:
   gemini-4-hydrogen:  { provider: google,    input: 1.50,  output: 7.50,  tier: mid,      source: "https://aistudio.google.com/docs/pricing", verified: "2026-11-28" }
   gemini-3.8-flash:   { provider: google,    input: 1.50,  output: 7.50,  tier: small,    source: "https://aistudio.google.com/docs/pricing", verified: "2026-11-28" }
   gemini-3.5-flash-lite: { provider: google, input: 0.30,  output: 2.50,  tier: nano,     source: "https://aistudio.google.com/docs/pricing", verified: "2026-11-28" }
-  gemini-2.5-pro:     { provider: google,    input: 1.25,  output: 10.00, tier: mid,      source: "https://aistudio.google.com/docs/pricing", verified: "2026-11-28" }
+  gemini-2.5-pro:     { provider: google,    input: 1.50,  output: 7.50,  tier: small,    source: "https://aistudio.google.com/docs/pricing", verified: "2026-11-30" }  # alias: billed at gemini-3.8-flash rates, see NOTES
   gemini-2.5-flash:   { provider: google,    input: 0.30,  output: 2.50,  tier: small,    source: "https://aistudio.google.com/docs/pricing", verified: "2026-11-28" }
   gemini-2.5-flash-lite: { provider: google, input: 0.10,  output: 0.40,  tier: nano,     source: "https://aistudio.google.com/docs/pricing", verified: "2026-11-28" }
 

@@ -7,8 +7,8 @@ All notable changes to MizanBench. Prices are USD per 1M tokens, written
 
 A correctness release. A valid input gives the same result it gave in 0.1.1
 at the same prices. A workload that names a model whose catalogue price
-changed in this release (`deepseek-v4-pro`, `deepseek-v4-flash`) gives a
-different total, and one that names the removed `lfm2-24b-together` no
+changed in this release (`deepseek-v4-pro`, `deepseek-v4-flash`,
+`gemini-2.5-pro`) gives a different total, and one that names the removed `lfm2-24b-together` no
 longer runs.
 
 ### Fixed
@@ -69,10 +69,10 @@ longer runs.
   pricing files, so files written for 0.1.1 still load;
   `scripts/validate_pricing.py` requires them in the bundled catalogue.
 
-### Catalogue (as of 2026-11-28)
+### Catalogue (as of 2026-11-30)
 
-Every entry was re-read on its provider's own page on 2026-11-28, with two
-exceptions:
+Every entry was re-read on its provider's own page on 2026-11-28
+(`gemini-2.5-pro` again on 2026-11-30), with two exceptions:
 
 - `gpt-5.6-sol` (5.00 / 30.00) is a list price calculated from OpenAI's
   page, which shows only a promotional 4.00 / 20.00 and states it as a 20%
@@ -92,9 +92,11 @@ name.
 | --- | --- | --- | --- |
 | `deepseek-v4-pro` | 0.435 / 0.87 | 1.32 / 3.96 | DeepSeek now prices by time of day; the peak rate is entered (off-peak is half) |
 | `deepseek-v4-flash` | 0.14 / 0.28 | 0.30 / 1.20 | Model retired; DeepSeek serves the name with DeepSeek-V4.1-Flash at the `deepseek-flash` peak rate |
+| `gemini-2.5-pro` | 1.25 / 10.00 | 1.50 / 7.50 | Now an alias billed at Gemini 3.8 Flash rates: from 2026-12-01 Google routes it to `gemini-3.8-flash`. Standing rate entered; introductory 0.75 / 3.75 through 2026-12-31 left out. Its >200k band no longer applies |
 
 DeepSeek prices every model by time of day. Both DeepSeek entries are the
-**peak** rate, so they are an upper bound; the off-peak rate is half of it.
+**peak** rate, so they are an upper bound; the off-peak rate is half of it
+(weekends and Chinese public holidays are off-peak all day).
 If your traffic runs off-peak, supply a custom pricing file with
 `mizanbench -p my-pricing.yaml simulate ...`.
 
@@ -136,13 +138,14 @@ Put them in your own pricing file if you need them.
 - `gpt-5.6-sol` stays at 5.00 / 30.00. OpenAI currently shows a promotional
   4.00 / 20.00 until 2026-11-30, which it describes as a 20% and 33%
   reduction from that price.
-- Google has deprecated `gemini-2.5-pro` and `gemini-2.5-flash`. From
-  2026-12-01 their requests are routed to `gemini-3.8-flash` and
-  `gemini-3.5-flash-lite` and billed at those models' rates. Their entries
-  remain because Google still lists them.
-- Existing banded entries (`gpt-5.6-*`, `gpt-5.4` above 272k input tokens;
-  `gemini-2.5-pro` above 200k) keep their names so workload files still
-  resolve; their bands are recorded in the catalogue notes.
+- Google has deprecated `gemini-2.5-pro` and `gemini-2.5-flash`; both
+  entries are kept so workload files still run. `gemini-2.5-pro` is
+  re-priced as an alias (above). `gemini-2.5-flash` is routed to
+  `gemini-3.5-flash-lite` from 2026-12-01, at the same 0.30 / 2.50 text
+  price it has today.
+- Existing banded entries (`gpt-5.6-*`, `gpt-5.4` above 272k input tokens)
+  keep their names so workload files still resolve; their bands are
+  recorded in the catalogue notes.
 
 ### Changed
 
