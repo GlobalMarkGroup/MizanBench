@@ -55,8 +55,9 @@ class PricingCatalog:
 
         Raises ValueError for a malformed file, a price that is not a
         positive, finite number, or an `as_of` / `verified` that is not a real
-        YYYY-MM-DD date. The per-entry `source` and `verified` keys are
-        optional, so pricing files written for 0.1.1 still load.
+        YYYY-MM-DD date. `as_of` and the per-entry `source` and `verified`
+        keys may be left out, so pricing files written for 0.1.1 still load;
+        a date key that is present (even as null) must hold a real date.
         """
         if path is None:
             raw = resources.files("mizanbench").joinpath("data/pricing.yaml").read_text()
@@ -69,7 +70,8 @@ class PricingCatalog:
         for name, spec in doc["models"].items():
             if not isinstance(spec, dict):
                 raise ValueError(f"model '{name}': entry must be a mapping with input and output prices")
-            verified = spec.get("verified")
+            # Absent is fine (files written for 0.1.1); present must be a real date.
+            verified = iso_date(f"model '{name}': verified", spec["verified"]) if "verified" in spec else None
             models[name] = ModelPrice(
                 name=name,
                 provider=spec.get("provider", "unknown"),
@@ -77,10 +79,10 @@ class PricingCatalog:
                 output_per_1m=_price_from_spec(name, spec, "output"),
                 tier=spec.get("tier", "unknown"),
                 source=spec.get("source"),
-                verified=None if verified is None else iso_date(f"model '{name}': verified", verified),
+                verified=verified,
             )
-        as_of = doc.get("as_of")
-        return cls(models, as_of="unknown" if as_of is None else iso_date("as_of", as_of))
+        as_of = iso_date("as_of", doc["as_of"]) if "as_of" in doc else "unknown"
+        return cls(models, as_of=as_of)
 
     def get(self, name: str) -> ModelPrice:
         try:
