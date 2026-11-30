@@ -270,5 +270,41 @@ scenarios:
                 self.assertCleanFailure(["-p", pricing, "simulate", wl], "resolve_rate")
 
 
+# --------------------------------------- present-but-null dates rejected --
+
+class TestNullDates(TempFiles):
+    """An absent as_of / verified is allowed (legacy custom files); a key
+    that is present must hold a real YYYY-MM-DD, so null is rejected."""
+
+    def test_as_of_null_rejected(self):
+        path = self.write("p.yaml", "as_of: null\nmodels:\n  m: { provider: t, input: 1, output: 2 }\n")
+        with self.assertRaisesRegex(ValueError, "as_of"):
+            PricingCatalog.load(path)
+
+    def test_as_of_empty_value_rejected(self):
+        # `as_of:` with nothing after it is YAML null too.
+        path = self.write("p.yaml", "as_of:\nmodels:\n  m: { provider: t, input: 1, output: 2 }\n")
+        with self.assertRaisesRegex(ValueError, "as_of"):
+            PricingCatalog.load(path)
+
+    def test_verified_null_rejected(self):
+        path = self.write("p.yaml", 'as_of: "2026-11-28"\nmodels:\n  m: { provider: t, input: 1, output: 2, verified: null }\n')
+        with self.assertRaisesRegex(ValueError, "'m'.*verified"):
+            PricingCatalog.load(path)
+
+    def test_absent_keys_still_load(self):
+        cat = PricingCatalog.load(self.write("p.yaml", "models:\n  m: { provider: t, input: 1, output: 2 }\n"))
+        self.assertEqual(cat.as_of, "unknown")
+        self.assertIsNone(cat.get("m").verified)
+
+    def test_cli_as_of_null_is_one_line(self):
+        path = self.write("p.yaml", "as_of: null\nmodels:\n  m: { provider: t, input: 1, output: 2 }\n")
+        self.assertCleanFailure(["-p", path, "models"], "as_of")
+
+    def test_cli_verified_null_is_one_line(self):
+        path = self.write("p.yaml", 'as_of: "2026-11-28"\nmodels:\n  m: { provider: t, input: 1, output: 2, verified: null }\n')
+        self.assertCleanFailure(["-p", path, "models"], "verified")
+
+
 if __name__ == "__main__":
     unittest.main()
