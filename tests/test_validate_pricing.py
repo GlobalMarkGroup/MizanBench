@@ -161,5 +161,45 @@ class TestProvenance(unittest.TestCase):
                     validate_pricing.DEFAULT_PATH = original
 
 
+class TestStrictDatesAndHugeNumbers(unittest.TestCase):
+    """Only YYYY-MM-DD dates that exist, and a clean error (not an
+    OverflowError) for an integer too large for a float."""
+
+    def test_compact_as_of_rejected(self):
+        doc = good_doc()
+        doc["as_of"] = "20261128"  # Python 3.11+ fromisoformat accepts this
+        self.assertTrue(any("as_of" in e for e in validate(doc)))
+
+    def test_impossible_as_of_rejected(self):
+        doc = good_doc()
+        doc["as_of"] = "2026-02-30"
+        self.assertTrue(any("as_of" in e for e in validate(doc)))
+
+    def test_compact_verified_rejected(self):
+        doc = provenanced_doc()
+        doc["models"]["cheap"]["verified"] = "20260727"
+        errors = validate(doc, require_provenance=True)
+        self.assertTrue(any("cheap" in e and "verified" in e for e in errors), errors)
+
+    def test_impossible_verified_rejected(self):
+        doc = provenanced_doc()
+        doc["models"]["cheap"]["verified"] = "2026-02-30"
+        errors = validate(doc, require_provenance=True)
+        self.assertTrue(any("cheap" in e and "verified" in e for e in errors), errors)
+
+    def test_datetime_verified_rejected(self):
+        import datetime
+        doc = provenanced_doc()
+        doc["models"]["cheap"]["verified"] = datetime.datetime(2026, 7, 1, 10, 0)
+        errors = validate(doc, require_provenance=True)
+        self.assertTrue(any("cheap" in e and "verified" in e for e in errors), errors)
+
+    def test_oversized_price_reported_not_raised(self):
+        doc = good_doc()
+        doc["models"]["cheap"]["input"] = 10 ** 309
+        errors = validate(doc)
+        self.assertTrue(any("cheap" in e and "input" in e for e in errors), errors)
+
+
 if __name__ == "__main__":
     unittest.main()
