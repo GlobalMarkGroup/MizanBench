@@ -7,7 +7,7 @@ from pathlib import Path
 
 from mizanbench.cli import run_scenarios
 from mizanbench.pricing import ModelPrice, PricingCatalog
-from mizanbench.simulator import Workload, simulate_cascade, simulate_mix
+from mizanbench.simulator import Workload, simulate_cascade, simulate_mix, simulate_single
 
 from test_validation import PRICING, SCENARIOS, WORKLOAD, W, TempFiles, catalog
 
@@ -177,6 +177,97 @@ class TestLoaderDates(TempFiles):
 
     def test_cli_reports_bad_date_in_one_line(self):
         self.assertCleanFailure(["-p", self.pricing("20261128"), "models"], "as_of")
+
+
+# ------------------------------------------- non-finite computed costs --
+
+# Every input is a finite float, but the monthly cost overflows to inf.
+W_OVERFLOW = Workload(requests_per_day=1e200, avg_input_tokens=1e200, avg_output_tokens=1, days=1)
+# frontier's per-request cost overflows; a 0 share then gives inf * 0 = nan.
+W_NAN = Workload(requests_per_day=1, avg_input_tokens=1e308, avg_output_tokens=1, days=1)
+
+OVERFLOW_WORKLOAD = """\
+workload:
+  requests_per_day: 1.0e+200
+  avg_input_tokens: 1.0e+200
+  avg_output_tokens: 1
+  days: 1
+"""
+
+
+class TestNonFiniteCostsLibrary(unittest.TestCase):
+    def test_single(self):
+        with self.assertRaisesRegex(ValueError, "single:frontier"):
+            simulate_single(catalog(), W_OVERFLOW, "frontier")
+
+    def test_mix(self):
+        with self.assertRaisesRegex(ValueError, "'mix'"):
+            simulate_mix(catalog(), W_OVERFLOW, {"cheap": 0.5, "frontier": 0.5})
+
+    def test_mix_nan_from_zero_share(self):
+        with self.assertRaisesRegex(ValueError, "'mix'"):
+            simulate_mix(catalog(), W_NAN, {"cheap": 1.0, "frontier": 0.0})
+
+    def test_cascade(self):
+        with self.assertRaisesRegex(ValueError, "'cascade'"):
+            simulate_cascade(catalog(), W_OVERFLOW, [
+                {"model": "cheap", "resolve_rate": 0.5}, {"model": "frontier"},
+            ])
+
+    def test_label_names_the_scenario(self):
+        with self.assertRaisesRegex(ValueError, "'my plan'"):
+            simulate_single(catalog(), W_OVERFLOW, "frontier", label="my plan")
+        self.assertEqual(simulate_single(catalog(), W, "frontier", label="my plan").label, "my plan")
+
+    def test_run_scenarios_names_the_scenario(self):
+        with self.assertRaisesRegex(ValueError, "'huge one'"):
+            run_scenarios(catalog(), W_OVERFLOW, [{"name": "huge one", "type": "single", "model": "frontier"}])
+
+    def test_finite_results_unchanged(self):
+        # Default labels and values for ordinary input stay as in 0.1.1.
+        self.assertEqual(simulate_single(catalog(), W, "frontier").label, "single:frontier")
+        self.assertEqual(simulate_mix(catalog(), W, {"cheap": 1.0}).label, "mix")
+        self.assertEqual(simulate_cascade(catalog(), W, [{"model": "cheap"}]).label, "cascade")
+
+
+class TestNonFiniteCostsCli(TempFiles):
+    def test_overflow_is_one_error_line(self):
+        pricing = self.write("pricing.yaml", PRICING)
+        wl = self.write("w.yaml", OVERFLOW_WORKLOAD
+                        + "scenarios:\n  - { name: too big, type: single, model: frontier }\n")
+        self.assertCleanFailure(["-p", pricing, "simulate", wl], "'too big'")
+
+    def test_nan_is_one_error_line(self):
+        pricing = self.write("pricing.yaml", PRICING)
+        wl = self.write("w.yaml", WORKLOAD.replace("avg_input_tokens: 1000", "avg_input_tokens: 1.0e+308")
+                        + "scenarios:\n  - { name: zero share, type: mix, mix: { cheap: 1.0, frontier: 0.0 } }\n")
+        self.assertCleanFailure(["-p", pricing, "simulate", wl], "'zero share'")
+
+
+# ----------------------------- final tier: non-numbers still rejected --
+
+class TestFinalTierNonNumberRejected(TempFiles):
+    """0.1.1 ignored these on the final tier; 0.1.2 rejects them."""
+
+    def test_library(self):
+        for bad in (None, True, "abc"):
+            with self.subTest(value=bad), self.assertRaisesRegex(ValueError, "resolve_rate"):
+                simulate_cascade(catalog(), W, [
+                    {"model": "cheap", "resolve_rate": 0.5}, {"model": "frontier", "resolve_rate": bad},
+                ])
+
+    def test_cli(self):
+        pricing = self.write("pricing.yaml", PRICING)
+        for bad in ("null", "true", "abc"):
+            with self.subTest(value=bad):
+                wl = self.write("w.yaml", WORKLOAD + f"""\
+scenarios:
+  - type: cascade
+    tiers:
+      - {{ model: cheap, resolve_rate: 0.5 }}
+      - {{ model: frontier, resolve_rate: {bad} }}
+""")
+                self.assertCleanFailure(["-p", pricing, "simulate", wl], "resolve_rate")
 
 
 if __name__ == "__main__":
