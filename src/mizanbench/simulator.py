@@ -6,6 +6,7 @@ bill), so cascade savings here are conservative, not marketing numbers.
 """
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass, field
 
 from ._numbers import finite_float
@@ -63,18 +64,39 @@ class SimResult:
         return saved, frac
 
 
-def simulate_single(catalog: PricingCatalog, workload: Workload, model: str) -> SimResult:
-    """Everything goes to one model."""
+def _checked(result: SimResult) -> SimResult:
+    """Return `result`, or raise ValueError naming its scenario if any
+    computed number overflowed to inf or became nan. Inputs that are each
+    finite can still produce such a total when they are large enough."""
+    values = [result.monthly_cost, result.per_request_cost]
+    for t in result.tiers:
+        values += [t.cost, t.requests, t.resolved]
+    if not all(math.isfinite(v) for v in values):
+        raise ValueError(
+            f"scenario '{result.label}': the computed cost is not a finite number "
+            "(the workload is too large to cost); reduce requests_per_day, days or the token averages"
+        )
+    return result
+
+
+def simulate_single(
+    catalog: PricingCatalog, workload: Workload, model: str, *, label: str | None = None,
+) -> SimResult:
+    """Everything goes to one model. `label` names the result (and any
+    error); it defaults to "single:<model>"."""
     price = catalog.get(model)
     per_req = price.cost(workload.avg_input_tokens, workload.avg_output_tokens)
     monthly = per_req * workload.monthly_requests
     tiers = [TierResult(model, workload.monthly_requests, workload.monthly_requests, monthly)]
-    return SimResult(label=f"single:{model}", monthly_cost=monthly, per_request_cost=per_req, tiers=tiers)
+    return _checked(SimResult(label=label or f"single:{model}", monthly_cost=monthly,
+                              per_request_cost=per_req, tiers=tiers))
 
 
-def simulate_mix(catalog: PricingCatalog, workload: Workload, mix: dict[str, float]) -> SimResult:
+def simulate_mix(
+    catalog: PricingCatalog, workload: Workload, mix: dict[str, float], *, label: str | None = None,
+) -> SimResult:
     """Traffic split across models. `mix` maps model -> share; each share is
-    within [0, 1] and the shares sum to 1.0."""
+    within [0, 1] and the shares sum to 1.0. `label` defaults to "mix"."""
     if not isinstance(mix, dict) or not mix:
         raise ValueError("mix needs at least one 'model: share' entry")
     for model, share in mix.items():
@@ -93,20 +115,22 @@ def simulate_mix(catalog: PricingCatalog, workload: Workload, mix: dict[str, flo
         tiers.append(TierResult(model, reqs, reqs, cost))
         monthly += cost
     per_req = monthly / workload.monthly_requests if workload.monthly_requests else 0.0
-    return SimResult(label="mix", monthly_cost=monthly, per_request_cost=per_req, tiers=tiers)
+    return _checked(SimResult(label=label or "mix", monthly_cost=monthly, per_request_cost=per_req, tiers=tiers))
 
 
 def simulate_cascade(
     catalog: PricingCatalog,
     workload: Workload,
     tiers: list[dict],
+    *,
+    label: str | None = None,
 ) -> SimResult:
     """Cascade routing: each tier is {model, resolve_rate}. Requests hit tier 1;
     a `resolve_rate` fraction terminates there, the rest escalate to the next
     tier (and still pay the current tier's cost). The final tier resolves all
     remaining traffic regardless of its stated rate: a rate there is optional,
     may be any finite number, and is ignored. Every other tier needs a finite
-    resolve_rate within [0, 1].
+    resolve_rate within [0, 1]. `label` defaults to "cascade".
     """
     if not tiers:
         raise ValueError("Cascade needs at least one tier")
@@ -120,15 +144,15 @@ def simulate_cascade(
         model = tier["model"]
         price = catalog.get(model)
         final = i == len(tiers) - 1
-        label = f"resolve_rate (cascade tier {i + 1}, {model})"
+        rate_name = f"resolve_rate (cascade tier {i + 1}, {model})"
         if final:
             if "resolve_rate" in tier:
-                finite_float(label, tier["resolve_rate"])  # checked, then ignored
+                finite_float(rate_name, tier["resolve_rate"])  # checked, then ignored
             rate = 1.0
         else:
             if "resolve_rate" not in tier:
                 raise ValueError(f"cascade tier {i + 1} ({model}) needs a resolve_rate between 0 and 1")
-            rate = finite_float(label, tier["resolve_rate"])
+            rate = finite_float(rate_name, tier["resolve_rate"])
             if not 0.0 <= rate <= 1.0:
                 raise ValueError(f"resolve_rate must be within [0,1] (tier {model}: {rate})")
         cost = price.cost(workload.avg_input_tokens, workload.avg_output_tokens) * remaining
@@ -137,4 +161,4 @@ def simulate_cascade(
         monthly += cost
         remaining -= resolved
     per_req = monthly / workload.monthly_requests if workload.monthly_requests else 0.0
-    return SimResult(label="cascade", monthly_cost=monthly, per_request_cost=per_req, tiers=results)
+    return _checked(SimResult(label=label or "cascade", monthly_cost=monthly, per_request_cost=per_req, tiers=results))

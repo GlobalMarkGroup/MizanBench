@@ -104,17 +104,17 @@ def run_scenarios(
         kind = scen["type"]
         if kind == "single":
             model = _require(scen, "model", kind)
-            res = simulate_single(catalog, workload, model)
             name = scen.get("name", f"single: {model}")
+            res = simulate_single(catalog, workload, model, label=str(name))
         elif kind == "mix":
-            res = simulate_mix(catalog, workload, _require(scen, "mix", kind))
             name = scen.get("name", "mix")
+            res = simulate_mix(catalog, workload, _require(scen, "mix", kind), label=str(name))
         elif kind == "cascade":
             tiers = _require(scen, "tiers", kind)
             if not isinstance(tiers, list):
                 raise ValueError(f"cascade 'tiers' must be a list, got {tiers!r}")
-            res = simulate_cascade(catalog, workload, tiers)
             name = scen.get("name", "cascade")
+            res = simulate_cascade(catalog, workload, tiers, label=str(name))
         else:
             raise ValueError(f"Unknown scenario type: {kind}")
         results.append((str(name), res, bool(scen.get("baseline", False))))
