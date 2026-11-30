@@ -45,6 +45,11 @@ longer runs.
     rejected).
 - The scenario checks apply the same way through the library's
   `run_scenarios()` as through a workload file.
+- A computed cost that is not a finite number is an error. Inputs that are
+  each finite can still be large enough for a total to overflow to `inf`
+  (or become `nan`, e.g. `inf` x a 0 mix share); 0.1.1 printed `$inf` and
+  exited 0. Now every computed total is checked and a `ValueError` names the
+  scenario; the CLI prints one error line and exits 1.
 - The CLI also reports a missing file, malformed YAML, an unknown model and
   an unknown scenario type as one line instead of a traceback.
 - `scripts/validate_pricing.py` now rejects an infinite price, reports an
@@ -54,6 +59,9 @@ longer runs.
 ### Added
 
 - `mizanbench --version` prints `mizanbench 0.1.2`.
+- `simulate_single`, `simulate_mix` and `simulate_cascade` take an optional
+  keyword-only `label=` that names the result and any error. The defaults
+  are unchanged (`single:<model>`, `mix`, `cascade`).
 - Per-entry provenance in the pricing catalogue: `source` (the provider page
   the price was read from) and `verified` (the date it was last checked
   there). `mizanbench models` shows the `verified` date on every row
@@ -140,6 +148,9 @@ Put them in your own pricing file if you need them.
 
 - An input that 0.1.1 accepted and that is listed under *Fixed* now stops
   the run, with one error line instead of a wrong number or a traceback.
+- A final cascade tier's `resolve_rate` that is not a number (`null`,
+  `true`, text) was ignored by 0.1.1 and is rejected by 0.1.2. Any finite
+  number there is still accepted and ignored.
 
 ## 0.1.1 — 2026-08-14
 
