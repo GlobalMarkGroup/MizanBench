@@ -1,20 +1,18 @@
 """Model pricing catalog: load, validate, and query per-token prices."""
 from __future__ import annotations
 
-import math
 from dataclasses import dataclass
 from importlib import resources
-from numbers import Real
 from pathlib import Path
 
 import yaml
 
+from ._numbers import finite_float, iso_date
+
 
 def _positive_price(model: str, which: str, value: object) -> None:
     """Raise ValueError unless `value` is a positive, finite number."""
-    if isinstance(value, bool) or not isinstance(value, Real):
-        raise ValueError(f"model '{model}': {which} price must be a number, got {value!r}")
-    if not math.isfinite(value) or value <= 0:
+    if finite_float(f"model '{model}': {which} price", value, allow_text=False) <= 0:
         raise ValueError(
             f"model '{model}': {which} price must be a positive, finite number "
             f"(USD per 1M tokens), got {value!r}"
@@ -43,13 +41,7 @@ class ModelPrice:
 def _price_from_spec(model: str, spec: dict, field: str) -> float:
     if field not in spec:
         raise ValueError(f"model '{model}' is missing its '{field}' price")
-    value = spec[field]
-    if isinstance(value, bool):
-        raise ValueError(f"model '{model}': {field} price must be a number, got {value!r}")
-    try:
-        return float(value)
-    except (TypeError, ValueError):
-        raise ValueError(f"model '{model}': {field} price must be a number, got {value!r}") from None
+    return finite_float(f"model '{model}': {field} price", spec[field])
 
 
 class PricingCatalog:
@@ -61,9 +53,10 @@ class PricingCatalog:
     def load(cls, path: str | Path | None = None) -> "PricingCatalog":
         """Load pricing from a YAML file, or the bundled default catalog.
 
-        Raises ValueError for a malformed file or a price that is not a
-        positive, finite number. The per-entry `source` and `verified` keys
-        are optional, so pricing files written for 0.1.1 still load.
+        Raises ValueError for a malformed file, a price that is not a
+        positive, finite number, or an `as_of` / `verified` that is not a real
+        YYYY-MM-DD date. The per-entry `source` and `verified` keys are
+        optional, so pricing files written for 0.1.1 still load.
         """
         if path is None:
             raw = resources.files("mizanbench").joinpath("data/pricing.yaml").read_text()
@@ -84,9 +77,10 @@ class PricingCatalog:
                 output_per_1m=_price_from_spec(name, spec, "output"),
                 tier=spec.get("tier", "unknown"),
                 source=spec.get("source"),
-                verified=None if verified is None else str(verified),
+                verified=None if verified is None else iso_date(f"model '{name}': verified", verified),
             )
-        return cls(models, as_of=str(doc.get("as_of", "unknown")))
+        as_of = doc.get("as_of")
+        return cls(models, as_of="unknown" if as_of is None else iso_date("as_of", as_of))
 
     def get(self, name: str) -> ModelPrice:
         try:

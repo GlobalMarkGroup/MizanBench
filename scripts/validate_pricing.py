@@ -18,6 +18,7 @@ otherwise.
 from __future__ import annotations
 
 import math
+import re
 import sys
 from datetime import date
 from pathlib import Path
@@ -27,13 +28,24 @@ import yaml
 DEFAULT_PATH = Path(__file__).resolve().parent.parent / "src" / "mizanbench" / "data" / "pricing.yaml"
 
 
+_ISO_DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
+
+
 def _as_date(value) -> date | None:
-    if isinstance(value, date):
+    """A real date written exactly YYYY-MM-DD (or a YAML date object), else None.
+
+    Python 3.11+ date.fromisoformat also takes forms such as 20261128, so the
+    shape is checked first. Kept in step with mizanbench._numbers.iso_date;
+    this script deliberately does not import the package.
+    """
+    if type(value) is date:
         return value
-    try:
-        return date.fromisoformat(str(value))
-    except ValueError:
-        return None
+    if isinstance(value, str) and _ISO_DATE.fullmatch(value):
+        try:
+            return date.fromisoformat(value)
+        except ValueError:
+            return None
+    return None
 
 
 def validate(doc: dict, require_provenance: bool = False) -> list[str]:
@@ -71,8 +83,14 @@ def validate(doc: dict, require_provenance: bool = False) -> list[str]:
             if field not in spec:
                 errors.append(f"{name}: missing '{field}' price")
                 continue
+            if isinstance(spec[field], bool):
+                errors.append(f"{name}: '{field}' is not a number ({spec[field]!r})")
+                continue
             try:
                 value = float(spec[field])
+            except OverflowError:
+                errors.append(f"{name}: '{field}' is too large; it must be a finite number")
+                continue
             except (TypeError, ValueError):
                 errors.append(f"{name}: '{field}' is not a number ({spec[field]!r})")
                 continue
@@ -85,12 +103,14 @@ def validate(doc: dict, require_provenance: bool = False) -> list[str]:
                 errors.append(f"{name}: 'source' must be the https URL the price was read from, got {source!r}")
             if "verified" not in spec:
                 errors.append(f"{name}: missing 'verified' date")
-            else:
-                verified = _as_date(spec["verified"])
-                if verified is None:
-                    errors.append(f"{name}: 'verified' value {spec['verified']!r} is not a valid YYYY-MM-DD date")
-                elif as_of_date is not None and verified > as_of_date:
-                    errors.append(f"{name}: 'verified' {verified} is later than as_of {as_of_date}")
+
+        # A `verified` date, when present, must be well formed in any file.
+        if "verified" in spec:
+            verified = _as_date(spec["verified"])
+            if verified is None:
+                errors.append(f"{name}: 'verified' value {spec['verified']!r} is not a valid YYYY-MM-DD date")
+            elif as_of_date is not None and verified > as_of_date:
+                errors.append(f"{name}: 'verified' {verified} is later than as_of {as_of_date}")
 
     return errors
 

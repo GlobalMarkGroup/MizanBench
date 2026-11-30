@@ -6,24 +6,10 @@ bill), so cascade savings here are conservative, not marketing numbers.
 """
 from __future__ import annotations
 
-import math
 from dataclasses import dataclass, field
-from numbers import Real
 
+from ._numbers import finite_float
 from .pricing import PricingCatalog
-
-
-def _finite_number(name: str, value: object) -> float:
-    """`value` as a float, or ValueError naming `name` if it is not a finite number."""
-    if isinstance(value, bool):
-        raise ValueError(f"{name} must be a number, got {value!r}")
-    try:
-        number = float(value)
-    except (TypeError, ValueError):
-        raise ValueError(f"{name} must be a number, got {value!r}") from None
-    if not math.isfinite(number):
-        raise ValueError(f"{name} must be a finite number, got {value!r}")
-    return number
 
 
 @dataclass(frozen=True)
@@ -36,11 +22,7 @@ class Workload:
 
     def __post_init__(self) -> None:
         for name in ("requests_per_day", "avg_input_tokens", "avg_output_tokens", "days"):
-            value = getattr(self, name)
-            if isinstance(value, bool) or not isinstance(value, Real):
-                raise ValueError(f"{name} must be a number, got {value!r}")
-            if not math.isfinite(value):
-                raise ValueError(f"{name} must be a finite number, got {value!r}")
+            value = finite_float(name, getattr(self, name), allow_text=False)
             if value < 0:
                 raise ValueError(f"{name} must not be negative, got {value!r}")
         # Zero traffic or zero days leaves nothing to cost: every per-request
@@ -51,6 +33,8 @@ class Workload:
         # One side may be 0 (to isolate input-only or output-only cost), not both.
         if self.avg_input_tokens == 0 and self.avg_output_tokens == 0:
             raise ValueError("avg_input_tokens and avg_output_tokens cannot both be 0")
+        # Each value may fit in a float while their product does not.
+        finite_float("requests_per_day x days", self.requests_per_day * self.days)
 
     @property
     def monthly_requests(self) -> float:
@@ -94,9 +78,8 @@ def simulate_mix(catalog: PricingCatalog, workload: Workload, mix: dict[str, flo
     if not isinstance(mix, dict) or not mix:
         raise ValueError("mix needs at least one 'model: share' entry")
     for model, share in mix.items():
-        if isinstance(share, bool) or not isinstance(share, Real):
-            raise ValueError(f"mix share for '{model}' must be a number, got {share!r}")
-        if not math.isfinite(share) or not 0.0 <= share <= 1.0:
+        number = finite_float(f"mix share for '{model}'", share, allow_text=False)
+        if not 0.0 <= number <= 1.0:
             raise ValueError(f"mix share for '{model}' must be between 0 and 1, got {share!r}")
     total_share = sum(mix.values())
     if abs(total_share - 1.0) > 1e-6:
@@ -121,8 +104,9 @@ def simulate_cascade(
     """Cascade routing: each tier is {model, resolve_rate}. Requests hit tier 1;
     a `resolve_rate` fraction terminates there, the rest escalate to the next
     tier (and still pay the current tier's cost). The final tier resolves all
-    remaining traffic regardless of its stated rate; a stated rate there is
-    optional, but if given it must still be a finite number within [0, 1].
+    remaining traffic regardless of its stated rate: a rate there is optional,
+    may be any finite number, and is ignored. Every other tier needs a finite
+    resolve_rate within [0, 1].
     """
     if not tiers:
         raise ValueError("Cascade needs at least one tier")
@@ -136,13 +120,17 @@ def simulate_cascade(
         model = tier["model"]
         price = catalog.get(model)
         final = i == len(tiers) - 1
-        if "resolve_rate" not in tier and not final:
-            raise ValueError(f"cascade tier {i + 1} ({model}) needs a resolve_rate between 0 and 1")
-        if "resolve_rate" in tier:
-            stated = _finite_number(f"resolve_rate (cascade tier {i + 1}, {model})", tier["resolve_rate"])
-            if not 0.0 <= stated <= 1.0:
-                raise ValueError(f"resolve_rate must be within [0,1] (tier {model}: {stated})")
-        rate = 1.0 if final else stated
+        label = f"resolve_rate (cascade tier {i + 1}, {model})"
+        if final:
+            if "resolve_rate" in tier:
+                finite_float(label, tier["resolve_rate"])  # checked, then ignored
+            rate = 1.0
+        else:
+            if "resolve_rate" not in tier:
+                raise ValueError(f"cascade tier {i + 1} ({model}) needs a resolve_rate between 0 and 1")
+            rate = finite_float(label, tier["resolve_rate"])
+            if not 0.0 <= rate <= 1.0:
+                raise ValueError(f"resolve_rate must be within [0,1] (tier {model}: {rate})")
         cost = price.cost(workload.avg_input_tokens, workload.avg_output_tokens) * remaining
         resolved = remaining * rate
         results.append(TierResult(model, remaining, resolved, cost))

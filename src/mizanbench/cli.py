@@ -16,6 +16,7 @@ from pathlib import Path
 import yaml
 
 from . import __version__
+from ._numbers import finite_float
 from .pricing import PricingCatalog
 from .simulator import SimResult, Workload, simulate_cascade, simulate_mix, simulate_single
 
@@ -42,13 +43,7 @@ def _workload_number(w: dict, key: str, default: float | None = None) -> float:
         if default is None:
             raise ValueError(f"'workload' is missing '{key}'")
         return default
-    value = w[key]
-    if isinstance(value, bool):
-        raise ValueError(f"{key} must be a number, got {value!r}")
-    try:
-        return float(value)
-    except (TypeError, ValueError):
-        raise ValueError(f"{key} must be a number, got {value!r}") from None
+    return finite_float(key, w[key])
 
 
 def load_workload_file(path: Path) -> tuple[Workload, list[dict]]:
@@ -66,6 +61,17 @@ def load_workload_file(path: Path) -> tuple[Workload, list[dict]]:
         days=_workload_number(w, "days", 30.0),
     )
     scenarios = doc.get("scenarios")
+    validate_scenarios(scenarios)
+    return workload, scenarios
+
+
+def validate_scenarios(scenarios: object) -> None:
+    """Raise ValueError unless `scenarios` is a non-empty list of mappings,
+    each with a 'type', and at most one of them sets 'baseline: true'.
+
+    Both load_workload_file() and run_scenarios() call this, so the rules are
+    the same whichever way a caller comes in.
+    """
     if not isinstance(scenarios, list) or not scenarios:
         raise ValueError("'scenarios' must be a non-empty list")
     for i, scen in enumerate(scenarios, 1):
@@ -75,7 +81,6 @@ def load_workload_file(path: Path) -> tuple[Workload, list[dict]]:
     if len(baselines) > 1:
         raise ValueError(f"only one scenario may set 'baseline: true' (found {len(baselines)}: "
                          + ", ".join(map(str, baselines)) + ")")
-    return workload, scenarios
 
 
 def _require(scen: dict, key: str, kind: str) -> object:
@@ -88,7 +93,11 @@ def _require(scen: dict, key: str, kind: str) -> object:
 def run_scenarios(
     catalog: PricingCatalog, workload: Workload, scenarios: list[dict],
 ) -> tuple[list[tuple[str, SimResult, bool]], SimResult]:
-    """Run every scenario. Returns ([(name, result, is_baseline)], baseline)."""
+    """Run every scenario. Returns ([(name, result, is_baseline)], baseline).
+
+    Raises ValueError for an invalid scenario list (see validate_scenarios).
+    """
+    validate_scenarios(scenarios)
     results = []
     baseline = None
     for scen in scenarios:
