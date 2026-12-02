@@ -2,9 +2,10 @@
 
 The cascade model is deliberately honest: a request that escalates past a
 cheap tier still PAYS for the cheap tier's attempt (that's how real routers
-bill). Charging every tier a request reaches makes cascade savings smaller
-than accounting that charges only the tier that resolves it, at the same
-prices.
+bill). Charging every tier a request reaches can make cascade savings
+smaller than accounting that charges only the tier that resolves it, at the
+same prices. Where a model is priced in bands, the lowest band is entered,
+so a prompt above the band's limit costs more than shown.
 """
 from __future__ import annotations
 

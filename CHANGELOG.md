@@ -76,11 +76,11 @@ totals, apart from the cases under *Changed* and the mix-share fix below.
     workload files must give the same totals when the package reads them back.
 - `CONTRIBUTING.md`: a pricing PR must rebuild `site/dist/index.html`.
 - `README.md`, the site and the `simulator.py` docstring no longer call the
-  cascade savings conservative. They say what the accounting does: charging every tier a request reaches
-  makes cascade savings smaller than accounting that charges only the tier
-  that resolves it, at the same prices. Beside it they say that a banded
-  price uses the lowest band, so a prompt above the band's limit costs more
-  than shown.
+  cascade savings conservative. They say what the accounting does: charging
+  every tier a request reaches can make cascade savings smaller than
+  accounting that charges only the tier that resolves it, at the same
+  prices. Beside it they say that a banded price uses the lowest band, so a
+  prompt above the band's limit costs more than shown.
 
 ## 0.1.2 — 2026-12-02
 
