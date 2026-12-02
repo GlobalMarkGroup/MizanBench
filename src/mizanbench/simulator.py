@@ -2,7 +2,10 @@
 
 The cascade model is deliberately honest: a request that escalates past a
 cheap tier still PAYS for the cheap tier's attempt (that's how real routers
-bill), so cascade savings here are conservative, not marketing numbers.
+bill). Charging every tier a request reaches can make cascade savings
+smaller than accounting that charges only the tier that resolves it, at the
+same prices. Where a model is priced in bands, the lowest band is entered,
+so a prompt above the band's limit costs more than shown.
 """
 from __future__ import annotations
 
@@ -103,7 +106,13 @@ def simulate_mix(
         number = finite_float(f"mix share for '{model}'", share, allow_text=False)
         if not 0.0 <= number <= 1.0:
             raise ValueError(f"mix share for '{model}' must be between 0 and 1, got {share!r}")
-    total_share = sum(mix.values())
+    # Added one after another, in the order written. The built-in sum() is not
+    # used: from Python 3.12 it adds floats with a compensated algorithm, so its
+    # last bit differs from 3.10 and 3.11, and for shares on the edge of the
+    # tolerance below that bit decided whether a mix was accepted.
+    total_share = 0.0
+    for share in mix.values():
+        total_share += share
     if abs(total_share - 1.0) > 1e-6:
         raise ValueError(f"Mix shares must sum to 1.0 (got {total_share})")
     monthly = 0.0

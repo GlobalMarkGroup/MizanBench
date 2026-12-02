@@ -5,11 +5,14 @@
   mizanbench --version                    print the installed version
 
 Bad input ends the run with one line on stderr, starting
-"mizanbench: error:", and exit status 1.
+"mizanbench: error:", and exit status 1. A reader that closes the pipe
+early (`mizanbench models | head`) ends it with exit status 1 and no
+message.
 """
 from __future__ import annotations
 
 import argparse
+import os
 import sys
 from pathlib import Path
 
@@ -139,7 +142,14 @@ def cmd_simulate(catalog: PricingCatalog, workload_path: Path) -> None:
     print("-" * (width + 42))
     for name, res, is_base in results:
         saved, frac = res.savings_vs(baseline)
-        tag = "baseline" if res is baseline else f"-{frac:.1%}" if saved > 0 else f"+{-frac:.1%}"
+        if res is baseline:
+            tag = "baseline"
+        elif saved > 0:
+            tag = f"-{frac:.1%}"
+        elif saved < 0:
+            tag = f"+{-frac:.1%}"
+        else:
+            tag = "0.0%"  # exactly the baseline's cost: neither a saving nor an extra cost
         print(f"{name:<{width}} {_fmt_usd(res.monthly_cost):>12} {_fmt_usd(res.per_request_cost):>12} {tag:>14}")
 
     print("\nDetail (cascade/mix tiers):")
@@ -157,6 +167,21 @@ def _error_text(exc: BaseException) -> str:
         return f"invalid YAML (line {mark.line + 1}, column {mark.column + 1}): {exc.problem}"
     text = exc.args[0] if isinstance(exc, KeyError) and exc.args else str(exc)
     return " ".join(str(text).split())
+
+
+def _discard_stdout() -> None:
+    """Point stdout at the null device after its reader has gone.
+
+    Python flushes the standard streams again at exit; without this that
+    flush fails a second time and prints "Exception ignored ...
+    BrokenPipeError". This is the handling the Python documentation
+    recommends (library/signal, "Note on SIGPIPE").
+    """
+    try:
+        devnull = os.open(os.devnull, os.O_WRONLY)
+        os.dup2(devnull, sys.stdout.fileno())
+    except (AttributeError, OSError, ValueError):
+        pass  # stdout is not a real file (a caller's StringIO, say)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -177,6 +202,14 @@ def main(argv: list[str] | None = None) -> int:
         elif args.cmd == "simulate":
             where = str(args.workload)
             cmd_simulate(catalog, args.workload)
+        # Flush here, so a reader that has gone is found inside this block
+        # and not at interpreter shutdown.
+        sys.stdout.flush()
+    except BrokenPipeError:
+        # The reader closed the pipe early (`mizanbench models | head`).
+        # That is not an input error: stop quietly.
+        _discard_stdout()
+        return 1
     except OSError as exc:
         print(f"mizanbench: error: cannot read {exc.filename or where}: {exc.strerror or exc}", file=sys.stderr)
         return 1

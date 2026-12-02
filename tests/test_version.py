@@ -29,8 +29,8 @@ class TestVersion(unittest.TestCase):
     def test_init_matches_pyproject(self):
         self.assertEqual(mizanbench.__version__, pyproject_version())
 
-    def test_version_is_0_1_2(self):
-        self.assertEqual(mizanbench.__version__, "0.1.2")
+    def test_version_is_0_1_3(self):
+        self.assertEqual(mizanbench.__version__, "0.1.3")
 
     def test_cli_version_flag(self):
         out = io.StringIO()

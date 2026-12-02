@@ -10,8 +10,11 @@ over your real traffic numbers:
 
 MizanBench's cascade accounting is deliberately **honest**: a request that
 escalates past a cheap tier still *pays* for that tier's attempt, exactly
-as real routers bill. The savings it reports are conservative, not
-marketing numbers.
+as real routers bill. Charging every tier a request reaches can make
+cascade savings smaller than accounting that charges only the tier that
+resolves it, at the same prices. Where a model is priced in bands, the lowest band
+is entered, so a prompt above the band's limit costs more than shown (see
+[Pricing catalog](#pricing-catalog)).
 
 ## Quickstart
 
@@ -21,7 +24,8 @@ PYTHONPATH=src python -m mizanbench.cli simulate examples/workload.yaml
 # (after `pip install -e .`: just `mizanbench simulate examples/workload.yaml`)
 ```
 
-Output for the bundled example (a 20k-requests/day support assistant):
+Output for the example workload (`examples/workload.yaml` in the repository),
+a 20k-requests/day support assistant:
 
 ```
 scenario                                 monthly  per-request    vs baseline
@@ -40,7 +44,7 @@ PYTHONPATH=src python -m mizanbench.cli models
 
 ## Describe your own workload
 
-Copy `examples/workload.yaml` and edit:
+Copy [`examples/workload.yaml`](https://github.com/GlobalMarkGroup/MizanBench/blob/main/examples/workload.yaml) and edit:
 
 ```yaml
 workload:
@@ -76,8 +80,14 @@ from (`source`) and its own date (`verified`), which `mizanbench models`
 shows. Every price was read directly from its provider's page between
 2026-11-28 and 2026-12-02, except one entry that could not be re-checked and
 keeps its older date. The notes at the top of the file say which, and record
-every modelling limit (price bands, DeepSeek's peak rate). Prices change
-often:
+every modelling limit (price bands, DeepSeek's peak rate).
+
+Where a model is priced in bands, the catalogue uses the lowest band, so
+prompts above the band's limit cost more than shown. Newer banded entries
+name their limit (for example `-le272k`); a few older entries keep their
+original names, and the notes at the top of the file list every banded model.
+
+Prices change often:
 
 - override with your own file: `mizanbench -p my-pricing.yaml simulate ...`
 - or better, **send a PR updating the catalog** — it's the easiest first
@@ -97,6 +107,23 @@ result = simulate_cascade(catalog, w, [
 print(result.monthly_cost, result.per_request_cost)
 ```
 
+## Website and browser calculator
+
+The project site is <https://mizan.globalmarkgroup.com/>. Its source is in
+[`site/`](site/): one self-contained page with a calculator that runs in the
+browser on this package's catalogue and arithmetic. Nothing typed into it is
+sent anywhere, and it can export its inputs as a `workload.yaml` to check
+with `mizanbench simulate workload.yaml`.
+
+`python site/build.py` builds `site/dist/index.html` from the package: the
+prices, the version and the terminal samples are read at build time. CI
+fails if the committed page is out of date. CI also checks the calculator
+against the package on the cases that `site/tests/` generates and runs: on
+each of those cases the totals, the formatted figures and the accept/reject
+decision must be the same. That is a check on those cases, not a proof for
+every input. The page is deployed by hand, so the live site can trail this
+repository.
+
 ## Tests
 
 ```bash
@@ -109,7 +136,6 @@ PYTHONPATH=src python -m unittest discover -s tests   # stdlib unittest
 
 - Benchmark harness: measured (not assumed) resolve rates per model/task.
 - Latency modeling alongside cost.
-- Web calculator UI.
 
 ## License
 

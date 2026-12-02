@@ -34,6 +34,17 @@ Updating it doesn't require touching any simulation logic:
 6. If you're adding a new model, also set `provider` and a `tier` (`nano`,
    `small`, `mid`, or `frontier`) so it slots correctly into cascade and mix
    scenarios.
+7. Rebuild the website and commit the result. The page in
+   [`site/dist/index.html`](site/dist/index.html) embeds the catalogue, so a
+   pricing change leaves it out of date until you run:
+
+   ```
+   pip install -e .
+   python site/build.py
+   ```
+
+   CI runs `python site/build.py --check` and fails if the committed page is
+   not what the package builds.
 
 CI runs [`scripts/validate_pricing.py`](scripts/validate_pricing.py) on every
 PR to catch structural mistakes (missing fields, non-positive or non-finite
@@ -57,6 +68,16 @@ files (`mizanbench -p ...`) may leave out `source` and `verified`.
 - Keep the package dependency-light. `pyyaml` is the only runtime
   dependency — that's deliberate, not an oversight, so please don't add
   another one without discussing it in an issue first.
+- A change to the arithmetic, the input checks, the CLI's number formats or
+  the version also changes the website: [`site/src/engine.js`](site/src/engine.js)
+  repeats them for the browser calculator, and the page shows real CLI
+  output. Change `engine.js` to match, rebuild with `python site/build.py`,
+  and run the parity check, which compares the two on generated cases:
+
+  ```
+  python site/tests/make_cases.py > cases.json
+  node site/tests/parity.mjs cases.json
+  ```
 
 ## Requirements for every PR
 

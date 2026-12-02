@@ -29,6 +29,11 @@ DEFAULT_PATH = Path(__file__).resolve().parent.parent / "src" / "mizanbench" / "
 
 
 _ISO_DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
+# A price written as text: ASCII digits, one optional sign, one decimal point
+# and an exponent. float() alone would also take digits of other scripts
+# (which ones depends on the Python version), underscores and spaces. Kept in
+# step with mizanbench._numbers.finite_float.
+_NUMBER_TEXT = re.compile(r"[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?")
 
 
 def _as_date(value) -> date | None:
@@ -83,7 +88,8 @@ def validate(doc: dict, require_provenance: bool = False) -> list[str]:
             if field not in spec:
                 errors.append(f"{name}: missing '{field}' price")
                 continue
-            if isinstance(spec[field], bool):
+            if isinstance(spec[field], bool) or (
+                    isinstance(spec[field], str) and not _NUMBER_TEXT.fullmatch(spec[field])):
                 errors.append(f"{name}: '{field}' is not a number ({spec[field]!r})")
                 continue
             try:

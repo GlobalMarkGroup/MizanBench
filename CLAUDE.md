@@ -7,5 +7,5 @@ repository.
 
 ```bash
 pip install -e .
-PYTHONPATH=src python -m unittest discover -s tests   # 114 tests
+PYTHONPATH=src python -m unittest discover -s tests   # 148 tests
 ```
