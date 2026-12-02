@@ -9,14 +9,30 @@ import io
 import os
 import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
+from mizanbench import PricingCatalog
 from mizanbench.cli import main
 
-ROOT = Path(__file__).resolve().parent.parent
-SRC = ROOT / "src"
-EXAMPLE = ROOT / "examples" / "workload.yaml"
+SRC = Path(__file__).resolve().parent.parent / "src"
+
+# examples/workload.yaml is not shipped in the sdist, so the tests write their
+# own workload, naming whichever model the bundled catalogue lists first.
+WORKLOAD = """\
+workload: {{ requests_per_day: 1000, avg_input_tokens: 500, avg_output_tokens: 100 }}
+scenarios:
+  - {{ type: single, model: {model} }}
+""".format(model=next(iter(PricingCatalog.load().models)))
+
+
+class WorkloadFile(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.workload = str(Path(tmp.name) / "workload.yaml")
+        Path(self.workload).write_text(WORKLOAD)
 
 
 class ClosedPipe(io.StringIO):
@@ -44,7 +60,7 @@ def run_into_closed_pipe(args, *, unbuffered):
     return proc.returncode, proc.stderr
 
 
-class TestBrokenPipeInProcess(unittest.TestCase):
+class TestBrokenPipeInProcess(WorkloadFile):
     def run_main(self, argv):
         err = io.StringIO()
         with contextlib.redirect_stdout(ClosedPipe()), contextlib.redirect_stderr(err):
@@ -57,13 +73,13 @@ class TestBrokenPipeInProcess(unittest.TestCase):
         self.assertEqual(code, 1)
 
     def test_simulate_exits_quietly(self):
-        code, err = self.run_main(["simulate", str(EXAMPLE)])
+        code, err = self.run_main(["simulate", self.workload])
         self.assertEqual(err, "")
         self.assertEqual(code, 1)
 
 
 @unittest.skipIf(os.name == "nt", "a closed pipe is reported differently on Windows")
-class TestBrokenPipeRealProcess(unittest.TestCase):
+class TestBrokenPipeRealProcess(WorkloadFile):
     def assertQuiet(self, args, *, unbuffered):
         code, err = run_into_closed_pipe(args, unbuffered=unbuffered)
         self.assertEqual(err, "", f"expected nothing on stderr, got: {err!r}")
@@ -78,10 +94,10 @@ class TestBrokenPipeRealProcess(unittest.TestCase):
         self.assertQuiet(["models"], unbuffered=False)
 
     def test_simulate_unbuffered(self):
-        self.assertQuiet(["simulate", str(EXAMPLE)], unbuffered=True)
+        self.assertQuiet(["simulate", self.workload], unbuffered=True)
 
     def test_simulate_buffered(self):
-        self.assertQuiet(["simulate", str(EXAMPLE)], unbuffered=False)
+        self.assertQuiet(["simulate", self.workload], unbuffered=False)
 
     def test_a_reader_that_stays_is_unaffected(self):
         env = dict(os.environ, PYTHONPATH=str(SRC))
