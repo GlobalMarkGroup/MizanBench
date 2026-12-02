@@ -69,13 +69,13 @@ optimistic guess here produces optimistic savings.
 
 ## Pricing catalog
 
-`src/mizanbench/data/pricing.yaml` ships with prices **as of 2026-11-30** (USD
-per 1M tokens) for OpenAI, Anthropic, Google, DeepSeek and Groq models. Each
-entry records the provider page behind its price (`source`) and the date it
-was last checked there (`verified`); `mizanbench models` shows that date.
-Prices were re-read on 2026-11-28 (one again on 2026-11-30), with two
-exceptions: one entry that could not be re-checked keeps its older date, and
-one list price is calculated from a provider's stated discount. The notes at the top of the file say which, and record
+`src/mizanbench/data/pricing.yaml` ships with prices **as of 2026-12-02** (USD
+per 1M tokens) for OpenAI, Anthropic, Google, DeepSeek and Groq models. That
+is the catalogue's date; each entry records the provider page it was read
+from (`source`) and its own date (`verified`), which `mizanbench models`
+shows. Every price was read directly from its provider's page between
+2026-11-28 and 2026-12-02, except one entry that could not be re-checked and
+keeps its older date. The notes at the top of the file say which, and record
 every modelling limit (price bands, DeepSeek's peak rate). Prices change
 often:
 

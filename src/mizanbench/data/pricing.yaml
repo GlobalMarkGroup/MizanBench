@@ -1,11 +1,12 @@
 # =============================================================================
 # Model pricing catalog — USD per 1 MILLION tokens.
 #
-# as_of: 2026-11-30  (every entry re-checked on its provider's own page on
-#                     2026-11-28, gemini-2.5-pro again on 2026-11-30, except
-#                     gpt-5.6-sol, a list price calculated from OpenAI's
-#                     stated discount, and llama-3.1-8b-groq, carried forward
-#                     from 2026-07-27 with no public price — see NOTES)
+# as_of: 2026-12-02  (the catalog's date. Each entry carries its own
+#                     `verified` date: most were re-checked on their
+#                     provider's own page on 2026-11-28, gemini-2.5-pro on
+#                     2026-11-30, gpt-5.6-sol on 2026-12-02;
+#                     llama-3.1-8b-groq is carried forward from 2026-07-27
+#                     with no public price — see NOTES)
 # PRICES CHANGE OFTEN. Verify against provider pages before publishing numbers,
 # and PRs updating this file are the easiest first contribution to this repo.
 # Users can override with their own file:  mizanbench -p my-pricing.yaml simulate ...
@@ -21,7 +22,7 @@
 #   promotional or introductory prices. Where a provider prices by time of day
 #   (DeepSeek), the peak rate is entered, so those costs are an upper bound.
 #
-# NOTES (2026-11-30)
+# NOTES (2026-12-02)
 #   Selection rule. For each provider only the newest version of each model
 #   family is added. Older versions the provider still lists (for example
 #   GPT-5.2; Claude Fable 5.1, Mythos 5.1, Opus 4.7 and 4.6; Gemini 3.6 Flash
@@ -42,9 +43,9 @@
 #     gpt-5.6-sol, gpt-5.6-terra, gpt-5.6-luna, gpt-5.4
 #                              <=272k as entered;   >272k 2x input, 1.5x output
 #
-#   gpt-5.6-sol. OpenAI shows a promotional 4.00/20.00 "until November 30,
-#   2026", described as a 20% input and 33% output reduction; the list price
-#   that implies, 5.00/30.00, is entered.
+#   gpt-5.6-sol. 5.00/30.00 is read directly from OpenAI's model page
+#   (2026-12-02). A promotional 4.00/20.00 ran until 2026-11-30 and was left
+#   out, as promotions are.
 #   gemini-4-carbon, gemini-4-argon. Introductory 2.00/10.00 through
 #   2026-11-30 left out; the 4.00/20.00 Google states from 2026-12-01 is
 #   entered. gemini-3.8-flash: introductory 0.75/3.75 through 2026-12-31 left
@@ -79,7 +80,7 @@
 #   <1 small, <3 mid, >=3 frontier. First-party entries follow their model
 #   family.
 # =============================================================================
-as_of: "2026-11-30"
+as_of: "2026-12-02"
 currency: USD
 unit: per_1M_tokens
 
@@ -89,7 +90,7 @@ models:
   gpt-6.2-sol-le272k:   { provider: openai,    input: 2.00,  output: 10.00, tier: mid,      source: "https://developers.openai.com/api/docs/pricing", verified: "2026-11-28" }
   gpt-6.1-terra-le272k: { provider: openai,    input: 1.00,  output: 5.00,  tier: mid,      source: "https://developers.openai.com/api/docs/pricing", verified: "2026-11-28" }
   gpt-6-luna-le272k:    { provider: openai,    input: 0.10,  output: 0.50,  tier: nano,     source: "https://developers.openai.com/api/docs/pricing", verified: "2026-11-28" }
-  gpt-5.6-sol:        { provider: openai,    input: 5.00,  output: 30.00, tier: frontier, source: "https://developers.openai.com/api/docs/models/gpt-5.6-sol", verified: "2026-11-28" }
+  gpt-5.6-sol:        { provider: openai,    input: 5.00,  output: 30.00, tier: frontier, source: "https://developers.openai.com/api/docs/models/gpt-5.6-sol", verified: "2026-12-02" }
   gpt-5.6-terra:      { provider: openai,    input: 2.00,  output: 12.00, tier: mid,      source: "https://developers.openai.com/api/docs/pricing", verified: "2026-11-28" }
   gpt-5.6-luna:       { provider: openai,    input: 0.20,  output: 1.20,  tier: nano,     source: "https://developers.openai.com/api/docs/pricing", verified: "2026-11-28" }
   gpt-5.4:            { provider: openai,    input: 2.50,  output: 15.00, tier: mid,      source: "https://developers.openai.com/api/docs/pricing", verified: "2026-11-28" }

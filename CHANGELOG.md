@@ -69,14 +69,13 @@ longer runs.
   pricing files, so files written for 0.1.1 still load;
   `scripts/validate_pricing.py` requires them in the bundled catalogue.
 
-### Catalogue (as of 2026-11-30)
+### Catalogue (as of 2026-12-02)
 
-Every entry was re-read on its provider's own page on 2026-11-28
-(`gemini-2.5-pro` again on 2026-11-30), with two exceptions:
+`as_of` is the catalogue's date; each entry carries its own `verified`
+date. Every entry was re-read on its provider's own page on 2026-11-28,
+`gemini-2.5-pro` again on 2026-11-30 and `gpt-5.6-sol` again on
+2026-12-02, with one exception:
 
-- `gpt-5.6-sol` (5.00 / 30.00) is a list price calculated from OpenAI's
-  page, which shows only a promotional 4.00 / 20.00 and states it as a 20%
-  input and 33% output reduction.
 - `llama-3.1-8b-groq` is carried forward from 2026-07-27: Groq lists the
   model as Enterprise ("Contact Sales") with no public price, so it could not
   be re-verified. Treat it as indicative.
@@ -135,9 +134,9 @@ Put them in your own pricing file if you need them.
 
 **Worth knowing**
 
-- `gpt-5.6-sol` stays at 5.00 / 30.00. OpenAI currently shows a promotional
-  4.00 / 20.00 until 2026-11-30, which it describes as a 20% and 33%
-  reduction from that price.
+- `gpt-5.6-sol` stays at 5.00 / 30.00, read directly from OpenAI's model
+  page on 2026-12-02. A promotional 4.00 / 20.00 ran until 2026-11-30 and
+  was left out.
 - Google has deprecated `gemini-2.5-pro` and `gemini-2.5-flash`; both
   entries are kept so workload files still run. `gemini-2.5-pro` is
   re-priced as an alias (above). `gemini-2.5-flash` is routed to
