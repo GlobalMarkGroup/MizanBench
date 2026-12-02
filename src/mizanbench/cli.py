@@ -142,7 +142,14 @@ def cmd_simulate(catalog: PricingCatalog, workload_path: Path) -> None:
     print("-" * (width + 42))
     for name, res, is_base in results:
         saved, frac = res.savings_vs(baseline)
-        tag = "baseline" if res is baseline else f"-{frac:.1%}" if saved > 0 else f"+{-frac:.1%}"
+        if res is baseline:
+            tag = "baseline"
+        elif saved > 0:
+            tag = f"-{frac:.1%}"
+        elif saved < 0:
+            tag = f"+{-frac:.1%}"
+        else:
+            tag = "0.0%"  # exactly the baseline's cost: neither a saving nor an extra cost
         print(f"{name:<{width}} {_fmt_usd(res.monthly_cost):>12} {_fmt_usd(res.per_request_cost):>12} {tag:>14}")
 
     print("\nDetail (cascade/mix tiers):")
