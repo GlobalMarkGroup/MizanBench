@@ -193,25 +193,6 @@ export function simulateSingle(catalog, workload, model, label, field = '') {
   return checked({ label: label || `single:${model}`, monthly_cost: monthly, per_request_cost: perReq, tiers }, field);
 }
 
-// Python's sum() over floats (3.12 and later): Neumaier's compensated sum.
-// Python 3.10 and 3.11 add plainly, so there the last bit of the total can
-// differ; that only matters to a mix whose shares sit exactly on the edge of
-// the 1e-6 tolerance below.
-function pySum(values) {
-  if (values.length === 0) return 0;
-  let total = 0 + values[0];
-  let c = 0.0;
-  for (let i = 1; i < values.length; i += 1) {
-    const x = values[i];
-    const t = total + x;
-    if (Math.abs(total) >= Math.abs(x)) c += (total - t) + x;
-    else c += (x - t) + total;
-    total = t;
-  }
-  if (c && Number.isFinite(c)) total += c;
-  return total;
-}
-
 export function simulateMix(catalog, workload, mix, label, field = '') {
   if (!isMapping(mix) || Object.keys(mix).length === 0) {
     throw new InputError("A mix needs at least one 'model: share' entry.", `${field}.mix`);
@@ -223,7 +204,9 @@ export function simulateMix(catalog, workload, mix, label, field = '') {
       throw new InputError(`The mix share for '${model}' must be between 0 and 1.`, `${field}.mix[${model}]`);
     }
   }
-  const totalShare = pySum(entries.map(([, share]) => share));
+  // Added one after another, in the order written, as simulator.py adds them.
+  let totalShare = 0.0;
+  for (const [, share] of entries) totalShare += share;
   if (Math.abs(totalShare - 1.0) > 1e-6) {
     throw new InputError(`Mix shares must sum to 1 (they sum to ${shortNumber(totalShare)}).`, `${field}.mix`);
   }
@@ -427,8 +410,10 @@ function report(catalog, workload, results, baseline) {
     // SimResult.savings_vs
     const saved = base.monthly_cost - result.monthly_cost;
     const frac = base.monthly_cost ? saved / base.monthly_cost : 0.0;
+    // The CLI's "vs baseline" column. A cost equal to the baseline's is "0.0%".
     const tag = i === baseline ? 'baseline'
-      : saved > 0 ? '-' + formatPercent(frac) : '+' + formatPercent(-frac);
+      : saved > 0 ? '-' + formatPercent(frac)
+        : saved < 0 ? '+' + formatPercent(-frac) : '0.0%';
     return {
       name,
       type,
