@@ -196,7 +196,7 @@ def fixed_cases():
         "final tier at 0": [tier(c, 0.65), tier(d, 0)],
         "final tier rate as text": [tier(c, 0.65), tier(d, "0.25")],
         "rate as text": [tier(c, "0.65"), tier(d)],
-        "rate with underscores": [tier(c, "0.6_5"), tier(d)],
+        "rate as text with an exponent": [tier(c, "6.5e-1"), tier(d)],
         "one tier": [tier(d)],
         "one tier with a rate": [tier(d, 0.4)],
         "nothing resolves early": [tier(c, 0), tier(a, 0.0), tier(d)],
@@ -248,7 +248,8 @@ def fixed_cases():
         "no input tokens": dict(W, avg_input_tokens=0),
         "no output tokens": dict(W, avg_output_tokens=0),
         "negative zero tokens": dict(W, avg_input_tokens=-0.0),
-        "numbers as text": {"requests_per_day": "20000", "avg_input_tokens": "1_200", "avg_output_tokens": " 350 ", "days": "3e1"},
+        "numbers as text": {"requests_per_day": "20000", "avg_input_tokens": "1200.0", "avg_output_tokens": "+350", "days": "3e1"},
+        "numbers as text, exponent forms": {"requests_per_day": "2E+4", "avg_input_tokens": "1.2e3", "avg_output_tokens": ".35e3", "days": "30."},
         "tiny": {"requests_per_day": 1e-3, "avg_input_tokens": 1e-3, "avg_output_tokens": 1e-3, "days": 1e-3},
         "large": {"requests_per_day": 1e12, "avg_input_tokens": 1e9, "avg_output_tokens": 1e9, "days": 365},
         "very large, still finite": {"requests_per_day": 1e150, "avg_input_tokens": 1e100, "avg_output_tokens": 1, "days": 1e40},
@@ -261,6 +262,20 @@ def fixed_cases():
 
 
 # ----------------------------------------------------------- invalid cases --
+
+# Text that Python's float() takes for a number (on some or all versions) and
+# the package refuses: only ASCII digits, a sign, a point and an exponent count.
+NOT_ASCII_NUMBERS = {
+    "Arabic-Indic digits": "\u0661\u0662",
+    "Extended Arabic-Indic digits": "\u06f1\u06f2",
+    "Devanagari digits": "\u0967\u0968",
+    "full-width digits": "\uff11\uff12",
+    "Kawi digits": "\U00011f51\U00011f52",
+    "Ol Onal digits": "\U0001e5f1\U0001e5f2",
+    "ASCII and Arabic-Indic digits mixed": "1\u0662",
+    "an underscore between digits": "1_2",
+    "spaces around the number": " 12 ",
+}
 
 def invalid_cases():
     """(rule, label, document, text the calculator's message must contain)."""
@@ -275,6 +290,9 @@ def invalid_cases():
         yield "not a number", f"{key} is true", doc(**{key: True}), key
         yield "not a number", f"{key} is null", doc(**{key: None}), key
         yield "not a number", f"{key} is a list", doc(**{key: [1]}), key
+    for key in W:
+        for what, text in NOT_ASCII_NUMBERS.items():
+            yield "number text", f"{key} as text: {what}", doc(**{key: text}), key
     for key in ("requests_per_day", "avg_input_tokens", "avg_output_tokens"):
         yield "missing", f"{key} is missing", doc(without(key)), key
     yield "out of range", "requests_per_day is 0", doc(requests_per_day=0), "requests_per_day"
@@ -324,6 +342,10 @@ def invalid_cases():
         "a final rate that is null": ([tier(a, 0.5), tier(d, None)], "resolve_rate"),
         "a final rate that is true": ([tier(a, 0.5), tier(d, True)], "resolve_rate"),
         "a final rate that is text": ([tier(a, 0.5), tier(d, "rest")], "resolve_rate"),
+        **{f"a rate as text: {what}": ([tier(a, text), tier(d)], "resolve_rate")
+           for what, text in NOT_ASCII_NUMBERS.items()},
+        "a final rate in Arabic-Indic digits": ([tier(a, 0.5), tier(d, "\u0660.\u0665")], "resolve_rate"),
+        "a final rate with an underscore": ([tier(a, 0.5), tier(d, "0.2_5")], "resolve_rate"),
         "no tiers": ([], "tier"),
         "a tier with no model": ([{"resolve_rate": 0.5}, tier(d)], "model"),
         "a tier that is text": ([a, d], "model"),
@@ -462,6 +484,8 @@ def text_cases() -> list[dict]:
         "20000", "1200.5", " 350 ", "\t30\n", "+5", "-5", "5.", ".5", "1e5", "1E+5", "3e-2", "1_000", "1_0.5_0",
         "1e1_0", "0", "-0", "00012", "1.7976931348623157e308", "4.9e-324", "0.1", "0.30000000000000004",
         "١٢٣", "１２.５", "1٢", "۴۲", " 12", " 12　", "\x0b12\x0c",
+        "\u0967\u0968", "\U00011f51\U00011f52", "\U0001e5f1\U0001e5f2", "\uff11.5", "\uff0b5", "\u22125", "1\u066b5",
+        "1\uff455", "12 ", " 12", "1.2.3", "2.5E-1", ".35e3", "30.", "-.5", "+.5e+2", "1e+", "1.e1", "007",
         "", "   ", "abc", "1,000", "1 000", "1__0", "_1", "1_", "1_.5", "1._5", "1e_5", ".", "e5", "12e", "12e+",
         "0x10", "0b1", "1d5", "--1", "+-1", "$5", "5%", "five", "\x1c12", "12\x1f", "​12", "﻿12", "٫5",
         "inf", "-inf", "Infinity", "-Infinity", "nan", "NaN", "+nan", "infinit", "1e999", "-1e999", "1e-999",

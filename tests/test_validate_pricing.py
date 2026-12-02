@@ -201,5 +201,28 @@ class TestStrictDatesAndHugeNumbers(unittest.TestCase):
         self.assertTrue(any("cheap" in e and "input" in e for e in errors), errors)
 
 
+class TestPriceText(unittest.TestCase):
+    """A price written as text follows the loader's rule: ASCII digits, one
+    optional sign, one decimal point and an exponent. Kept in step with
+    mizanbench._numbers.finite_float."""
+
+    def errors_for(self, price) -> list[str]:
+        doc = good_doc()
+        doc["models"]["cheap"]["input"] = price
+        return validate(doc)
+
+    def test_ascii_text_price_is_accepted(self):
+        for price in ("1.5", "2", "2.5e-1"):
+            with self.subTest(price=price):
+                self.assertEqual(self.errors_for(price), [])
+
+    def test_other_scripts_underscores_and_spaces_are_rejected(self):
+        for price in ("\u0661.\u0665", "\uff11\uff12", "\U00011f51", "\U0001e5f1", "1_0", " 1.5 ", "inf", "nan"):
+            with self.subTest(price=price):
+                errors = self.errors_for(price)
+                self.assertEqual(len(errors), 1, errors)
+                self.assertIn("not a number", errors[0])
+
+
 if __name__ == "__main__":
     unittest.main()
