@@ -51,7 +51,7 @@ MODEL_ROWS_SHOWN = 5
 # A price whose `verified` date is more than this many days before the
 # catalogue's `as_of` was carried forward, not re-checked, and the page says so.
 CARRIED_FORWARD_DAYS = 30
-CARRIED_FORWARD = "Carried forward: last checked {verified}, not re-checked since. Treat as indicative."
+CARRIED_FORWARD = "Carried forward: price dated {verified}, not re-checked since. Treat as indicative."
 # The entry known to be carried forward when this check was written, and the
 # date it then had. While the catalogue still records that date for it, the
 # built page must show the label on its row and hand it to the calculator.

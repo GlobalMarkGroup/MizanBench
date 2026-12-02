@@ -61,7 +61,7 @@ totals, apart from the cases under *Changed* and the mix-share fix below.
     `python site/build.py --check` fails if the committed page is out of date.
   - A price that was carried forward says so. An entry whose `verified` date
     is more than 30 days before the catalogue's `as_of` shows "Carried
-    forward: last checked <date>, not re-checked since. Treat as indicative."
+    forward: price dated <date>, not re-checked since. Treat as indicative."
     in place of its date, in the calculator and in the model table. The build
     works this out from the dates; today it applies to `llama-3.1-8b-groq`.
   - The calculator repeats the package's arithmetic and input checks in
@@ -75,9 +75,12 @@ totals, apart from the cases under *Changed* and the mix-share fix below.
     decisions in the calculator (`site/tests/parity.mjs`), and exported
     workload files must give the same totals when the package reads them back.
 - `CONTRIBUTING.md`: a pricing PR must rebuild `site/dist/index.html`.
-- `README.md`: "conservative" now describes the cascade accounting only
-  (every attempted tier is charged). A banded price uses the lowest band, so
-  prompts above the band's limit cost more than shown; the README says so.
+- `README.md` and the site no longer call the cascade savings conservative.
+  They say what the accounting does: charging every tier a request reaches
+  makes cascade savings smaller than accounting that charges only the tier
+  that resolves it, at the same prices. Beside it they say that a banded
+  price uses the lowest band, so a prompt above the band's limit costs more
+  than shown.
 
 ## 0.1.2 — 2026-12-02
 

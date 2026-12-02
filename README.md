@@ -10,10 +10,10 @@ over your real traffic numbers:
 
 MizanBench's cascade accounting is deliberately **honest**: a request that
 escalates past a cheap tier still *pays* for that tier's attempt, exactly
-as real routers bill. That makes the cascade savings it reports
-conservative, not marketing numbers: every attempted tier is charged. It
-does not make every total conservative: where a model is priced in bands,
-prompts above the band's limit cost more than shown (see
+as real routers bill. Charging every tier a request reaches makes cascade
+savings smaller than accounting that charges only the tier that resolves
+it, at the same prices. Where a model is priced in bands, the lowest band
+is entered, so a prompt above the band's limit costs more than shown (see
 [Pricing catalog](#pricing-catalog)).
 
 ## Quickstart
