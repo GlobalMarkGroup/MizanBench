@@ -188,14 +188,19 @@ def static_results(catalog: PricingCatalog, simulate_out: str) -> str:
 def catalog_table(catalog: PricingCatalog) -> str:
     """Every model, in the order `mizanbench models` lists them."""
     rows = []
+    carried = carried_forward(catalog)
     for m in sorted(catalog.models.values(), key=lambda m: (m.provider, m.input_per_1m)):
+        if m.name in carried:
+            verified = f'<td class="carried">{html.escape(carried[m.name])}</td>'
+        else:
+            verified = f'<td>{html.escape(m.verified or "-")}</td>'
         source = "-"
         if m.source:
             source = f'<a href="{html.escape(m.source)}" rel="noopener">{html.escape(urlsplit(m.source).netloc)}</a>'
         rows.append(
             f'          <tr><th scope="row">{html.escape(m.name)}</th><td>{html.escape(m.provider)}</td>'
             f'<td>{html.escape(m.tier)}</td><td class="r">{m.input_per_1m:.3f}</td><td class="r">{m.output_per_1m:.2f}</td>'
-            f'<td>{html.escape(m.verified or "-")}</td><td>{source}</td></tr>')
+            f'{verified}<td>{source}</td></tr>')
     return "\n".join([
         '        <table>',
         f'          <caption>USD per 1M tokens, as of {html.escape(catalog.as_of)}.</caption>',
@@ -259,7 +264,8 @@ def build() -> bytes:
         "catalog_table": catalog_table(catalog),
         "model_count": str(len(catalog.models)),
         "catalog_json": as_json(catalog_data(catalog)),
-        "example_json": as_json({"version": mizanbench.__version__, "doc": example}),
+        "example_json": as_json({"version": mizanbench.__version__, "doc": example,
+                                 "carried": carried_forward(catalog)}),
         "script": script(),
     })
     data = page.encode("utf-8")

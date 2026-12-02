@@ -235,6 +235,8 @@ h1 em{font-style:normal;color:var(--signal)}
 .icon-btn svg{width:16px;height:16px}
 .scen-body{margin-top:16px}
 .meta{margin-top:8px;font-size:.875rem;line-height:1.45;color:var(--quiet)}
+.meta .carried,td.carried{color:var(--amber)}
+td.carried{min-width:15rem;max-width:19rem}
 .meta a{color:var(--body)}
 .meta a:hover{color:var(--ink)}
 .tiers{display:grid;gap:14px}

@@ -162,10 +162,14 @@ function field(label, code, control, id) {
 function describe(model) {
   const meta = el('p', { class: 'meta' });
   if (!model) return meta;
-  meta.append(`${model.provider}, ${model.tier}. $${fixed(model.input, 3)} in, $${fixed(model.output, 2)} out per 1M tokens.`
-    + ` Verified ${model.verified || 'on no recorded date'}`);
+  meta.append(`${model.provider}, ${model.tier}. $${fixed(model.input, 3)} in, $${fixed(model.output, 2)} out per 1M tokens. `);
+  // A price that was not re-checked says so, in place of its date. build.py
+  // decides which entries those are, from their dates, and writes the words.
+  const carried = page.carried[model.name];
+  if (carried) meta.append(el('span', { class: 'carried' }, carried));
+  else meta.append(`Verified ${model.verified || 'on no recorded date'}`);
   if (model.source) meta.append(' (', el('a', { href: model.source, rel: 'noopener' }, 'source'), ')');
-  meta.append('.');
+  if (!carried) meta.append('.');
   return meta;
 }
 

@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MizanBench — Open LLM Cost Simulator | Globalmark Group</title>
-<meta name="description" content="MizanBench models what an LLM workload will cost before you build it. Open source, Apache-2.0, conservative numbers traceable to provider sources.">
+<meta name="description" content="MizanBench models what an LLM workload will cost before you build it. Open source, Apache-2.0, numbers traceable to provider sources.">
 <link rel="canonical" href="https://mizan.globalmarkgroup.com/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="MizanBench">
 <meta property="og:title" content="MizanBench — Open LLM Cost Simulator">
-<meta property="og:description" content="MizanBench models what an LLM workload will cost before you build it. Open source, Apache-2.0, conservative numbers traceable to provider sources.">
+<meta property="og:description" content="MizanBench models what an LLM workload will cost before you build it. Open source, Apache-2.0, numbers traceable to provider sources.">
 <meta property="og:url" content="https://mizan.globalmarkgroup.com/">
 <meta name="theme-color" content="#0A1A33">
 <meta name="color-scheme" content="dark">
@@ -139,18 +139,18 @@
 <section class="rec" id="numbers" aria-labelledby="h-numbers">
   <div class="wrap">
     <p class="rec-name">Trust</p>
-    <h2 id="h-numbers">Why the numbers lean conservative</h2>
+    <h2 id="h-numbers">Where the numbers lean conservative, and where they don't</h2>
     <p class="sub">A cost tool is only worth having if you'd stake a decision on it. Three commitments make that possible — and the third is the one most tools skip.</p>
     <div class="pair">
       <ul class="secure" role="list">
-        <li><span class="sq" aria-hidden="true"></span><p><strong>Traced to primary sources.</strong> Prices come from providers' own published pricing and model pages, each stamped with the date it was verified.</p></li>
+        <li><span class="sq" aria-hidden="true"></span><p><strong>Traced to primary sources.</strong> Prices come from providers' own published pricing and model pages, each stamped with the date it was last checked. An entry that could not be re-checked says so.</p></li>
         <li><span class="sq" aria-hidden="true"></span><p><strong>Unchecked entries say so.</strong> Figures carried forward from an earlier catalogue without re-verification are labelled in the file. A single date stamped across numbers nobody re-read would be a false claim, so it isn't made.</p></li>
-        <li><span class="sq" aria-hidden="true"></span><p><strong>Modelling limits are documented up front.</strong> Where a provider prices in bands a flat catalogue can't express, the file records which band is used and in which direction that biases the estimate.</p></li>
+        <li><span class="sq" aria-hidden="true"></span><p><strong>Modelling limits are documented up front.</strong> Where a provider prices in bands a flat catalogue can't express, the file records which band is used and in which direction that biases the estimate. The lowest band is entered, so a prompt above the band's limit costs more than shown.</p></li>
         <li><span class="sq" aria-hidden="true"></span><p><strong>Corrections are published, not quietly patched.</strong> When a catalogue price is found wrong, the change and its source are recorded in the release history.</p></li>
       </ul>
       <div class="note">
         <p><b>Why this matters more than it sounds.</b> A cost model that overstates a cheap tier makes an expensive option look reasonable. One that understates a frontier model makes a budget evaporate in month three.</p>
-        <p>MizanBench's entire claim is that its numbers are conservative rather than promotional — which only means something if the tool is equally willing to tell you what it hasn't checked.</p>
+        <p>The cascade accounting is conservative rather than promotional: a request pays for every tier it reaches. That only means something if the tool is equally willing to tell you what it hasn't checked, and where an estimate can run low.</p>
       </div>
     </div>
   </div>
@@ -163,7 +163,7 @@
     <h2 id="h-calc">Try it in your browser.</h2>
     <div class="calc-intro">
       <p>Describe your traffic and the models you are weighing. The calculator uses the same catalogue and the same arithmetic as the <code>mizanbench</code> package, version {{version}}, with prices as of {{as_of}}. It runs in this page: nothing you type is sent anywhere.</p>
-      <p>It prices input and output tokens only. Cached-input, batch and other discounted rates are not modelled. Where a model is priced in bands, the catalogue uses the lowest band, and the model's name says so.</p>
+      <p>It prices input and output tokens only. Cached-input, batch and other discounted rates are not modelled. Where a model is priced in bands, the catalogue uses the lowest band, so prompts above the band's limit cost more than shown. Newer banded entries name their limit (for example <code>-le272k</code>); a few older entries keep their original names, and <a href="https://github.com/GlobalMarkGroup/MizanBench/blob/main/src/mizanbench/data/pricing.yaml">the catalogue's notes</a> list every banded model.</p>
     </div>
 
     <div class="calc-static">

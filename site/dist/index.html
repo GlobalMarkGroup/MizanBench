@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MizanBench — Open LLM Cost Simulator | Globalmark Group</title>
-<meta name="description" content="MizanBench models what an LLM workload will cost before you build it. Open source, Apache-2.0, conservative numbers traceable to provider sources.">
+<meta name="description" content="MizanBench models what an LLM workload will cost before you build it. Open source, Apache-2.0, numbers traceable to provider sources.">
 <link rel="canonical" href="https://mizan.globalmarkgroup.com/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="MizanBench">
 <meta property="og:title" content="MizanBench — Open LLM Cost Simulator">
-<meta property="og:description" content="MizanBench models what an LLM workload will cost before you build it. Open source, Apache-2.0, conservative numbers traceable to provider sources.">
+<meta property="og:description" content="MizanBench models what an LLM workload will cost before you build it. Open source, Apache-2.0, numbers traceable to provider sources.">
 <meta property="og:url" content="https://mizan.globalmarkgroup.com/">
 <meta name="theme-color" content="#0A1A33">
 <meta name="color-scheme" content="dark">
@@ -19,7 +19,7 @@
   It makes no request to any other address: the font, the styles, the script
   and the pricing catalogue are all in this file.
 
-  The calculator uses the catalogue and the arithmetic of mizanbench 0.1.2
+  The calculator uses the catalogue and the arithmetic of mizanbench 0.1.3
   (prices as of 2026-12-02). CI compares the two on every change.
 
   Embedded font (WOFF2 subset, base64):
@@ -265,6 +265,8 @@ h1 em{font-style:normal;color:var(--signal)}
 .icon-btn svg{width:16px;height:16px}
 .scen-body{margin-top:16px}
 .meta{margin-top:8px;font-size:.875rem;line-height:1.45;color:var(--quiet)}
+.meta .carried,td.carried{color:var(--amber)}
+td.carried{min-width:15rem;max-width:19rem}
 .meta a{color:var(--body)}
 .meta a:hover{color:var(--ink)}
 .tiers{display:grid;gap:14px}
@@ -414,7 +416,7 @@ footer{padding:56px 0 40px;border-top:1px solid var(--rule);font-size:.9375rem;c
           <a class="btn btn-line" href="https://pypi.org/project/mizanbench/">View on PyPI</a>
         </p>
         <ul class="figs" role="list">
-          <li><span class="num">0.1.2</span> <span class="cap">current release</span></li>
+          <li><span class="num">0.1.3</span> <span class="cap">current release</span></li>
           <li><span class="num">1</span> <span class="cap">runtime dependency</span></li>
           <li><span class="num">0</span> <span class="cap">network calls made</span></li>
         </ul>
@@ -503,18 +505,18 @@ Detail (cascade/mix tiers):
 <section class="rec" id="numbers" aria-labelledby="h-numbers">
   <div class="wrap">
     <p class="rec-name">Trust</p>
-    <h2 id="h-numbers">Why the numbers lean conservative</h2>
+    <h2 id="h-numbers">Where the numbers lean conservative, and where they don't</h2>
     <p class="sub">A cost tool is only worth having if you'd stake a decision on it. Three commitments make that possible — and the third is the one most tools skip.</p>
     <div class="pair">
       <ul class="secure" role="list">
-        <li><span class="sq" aria-hidden="true"></span><p><strong>Traced to primary sources.</strong> Prices come from providers' own published pricing and model pages, each stamped with the date it was verified.</p></li>
+        <li><span class="sq" aria-hidden="true"></span><p><strong>Traced to primary sources.</strong> Prices come from providers' own published pricing and model pages, each stamped with the date it was last checked. An entry that could not be re-checked says so.</p></li>
         <li><span class="sq" aria-hidden="true"></span><p><strong>Unchecked entries say so.</strong> Figures carried forward from an earlier catalogue without re-verification are labelled in the file. A single date stamped across numbers nobody re-read would be a false claim, so it isn't made.</p></li>
-        <li><span class="sq" aria-hidden="true"></span><p><strong>Modelling limits are documented up front.</strong> Where a provider prices in bands a flat catalogue can't express, the file records which band is used and in which direction that biases the estimate.</p></li>
+        <li><span class="sq" aria-hidden="true"></span><p><strong>Modelling limits are documented up front.</strong> Where a provider prices in bands a flat catalogue can't express, the file records which band is used and in which direction that biases the estimate. The lowest band is entered, so a prompt above the band's limit costs more than shown.</p></li>
         <li><span class="sq" aria-hidden="true"></span><p><strong>Corrections are published, not quietly patched.</strong> When a catalogue price is found wrong, the change and its source are recorded in the release history.</p></li>
       </ul>
       <div class="note">
         <p><b>Why this matters more than it sounds.</b> A cost model that overstates a cheap tier makes an expensive option look reasonable. One that understates a frontier model makes a budget evaporate in month three.</p>
-        <p>MizanBench's entire claim is that its numbers are conservative rather than promotional — which only means something if the tool is equally willing to tell you what it hasn't checked.</p>
+        <p>The cascade accounting is conservative rather than promotional: a request pays for every tier it reaches. That only means something if the tool is equally willing to tell you what it hasn't checked, and where an estimate can run low.</p>
       </div>
     </div>
   </div>
@@ -526,8 +528,8 @@ Detail (cascade/mix tiers):
     <p class="rec-name">Calculator</p>
     <h2 id="h-calc">Try it in your browser.</h2>
     <div class="calc-intro">
-      <p>Describe your traffic and the models you are weighing. The calculator uses the same catalogue and the same arithmetic as the <code>mizanbench</code> package, version 0.1.2, with prices as of 2026-12-02. It runs in this page: nothing you type is sent anywhere.</p>
-      <p>It prices input and output tokens only. Cached-input, batch and other discounted rates are not modelled. Where a model is priced in bands, the catalogue uses the lowest band, and the model's name says so.</p>
+      <p>Describe your traffic and the models you are weighing. The calculator uses the same catalogue and the same arithmetic as the <code>mizanbench</code> package, version 0.1.3, with prices as of 2026-12-02. It runs in this page: nothing you type is sent anywhere.</p>
+      <p>It prices input and output tokens only. Cached-input, batch and other discounted rates are not modelled. Where a model is priced in bands, the catalogue uses the lowest band, so prompts above the band's limit cost more than shown. Newer banded entries name their limit (for example <code>-le272k</code>); a few older entries keep their original names, and <a href="https://github.com/GlobalMarkGroup/MizanBench/blob/main/src/mizanbench/data/pricing.yaml">the catalogue's notes</a> list every banded model.</p>
     </div>
 
     <div class="calc-static">
@@ -604,7 +606,7 @@ Detail (cascade/mix tiers):
           <tr><th scope="row">gemini-4-neon</th><td>google</td><td>frontier</td><td class="r">3.000</td><td class="r">15.00</td><td>2026-11-28</td><td><a href="https://aistudio.google.com/docs/pricing" rel="noopener">aistudio.google.com</a></td></tr>
           <tr><th scope="row">gemini-4-carbon</th><td>google</td><td>frontier</td><td class="r">4.000</td><td class="r">20.00</td><td>2026-11-28</td><td><a href="https://aistudio.google.com/docs/pricing" rel="noopener">aistudio.google.com</a></td></tr>
           <tr><th scope="row">gemini-4-argon</th><td>google</td><td>frontier</td><td class="r">4.000</td><td class="r">20.00</td><td>2026-11-28</td><td><a href="https://aistudio.google.com/docs/pricing" rel="noopener">aistudio.google.com</a></td></tr>
-          <tr><th scope="row">llama-3.1-8b-groq</th><td>groq</td><td>nano</td><td class="r">0.050</td><td class="r">0.08</td><td>2026-07-27</td><td><a href="https://console.groq.com/docs/models" rel="noopener">console.groq.com</a></td></tr>
+          <tr><th scope="row">llama-3.1-8b-groq</th><td>groq</td><td>nano</td><td class="r">0.050</td><td class="r">0.08</td><td class="carried">Carried forward: last checked 2026-07-27, not re-checked since. Treat as indicative.</td><td><a href="https://console.groq.com/docs/models" rel="noopener">console.groq.com</a></td></tr>
           <tr><th scope="row">gpt-oss-20b-groq</th><td>groq</td><td>nano</td><td class="r">0.075</td><td class="r">0.30</td><td>2026-11-28</td><td><a href="https://console.groq.com/docs/models" rel="noopener">console.groq.com</a></td></tr>
           <tr><th scope="row">gpt-oss-120b-groq</th><td>groq</td><td>nano</td><td class="r">0.150</td><td class="r">0.60</td><td>2026-11-28</td><td><a href="https://console.groq.com/docs/models" rel="noopener">console.groq.com</a></td></tr>
           <tr><th scope="row">gpt-6-luna-le272k</th><td>openai</td><td>nano</td><td class="r">0.100</td><td class="r">0.50</td><td>2026-11-28</td><td><a href="https://developers.openai.com/api/docs/pricing" rel="noopener">developers.openai.com</a></td></tr>
@@ -726,7 +728,7 @@ Detail (cascade/mix tiers):
 </footer>
 
 <script type="application/json" id="mb-catalog">{"as_of":"2026-12-02","models":[{"name":"gpt-6.2-astra-le272k","provider":"openai","input":8.0,"output":40.0,"tier":"frontier","source":"https://developers.openai.com/api/docs/pricing","verified":"2026-11-28"},{"name":"gpt-6.2-sol-le272k","provider":"openai","input":2.0,"output":10.0,"tier":"mid","source":"https://developers.openai.com/api/docs/pricing","verified":"2026-11-28"},{"name":"gpt-6.1-terra-le272k","provider":"openai","input":1.0,"output":5.0,"tier":"mid","source":"https://developers.openai.com/api/docs/pricing","verified":"2026-11-28"},{"name":"gpt-6-luna-le272k","provider":"openai","input":0.1,"output":0.5,"tier":"nano","source":"https://developers.openai.com/api/docs/pricing","verified":"2026-11-28"},{"name":"gpt-5.6-sol","provider":"openai","input":5.0,"output":30.0,"tier":"frontier","source":"https://developers.openai.com/api/docs/models/gpt-5.6-sol","verified":"2026-12-02"},{"name":"gpt-5.6-terra","provider":"openai","input":2.0,"output":12.0,"tier":"mid","source":"https://developers.openai.com/api/docs/pricing","verified":"2026-11-28"},{"name":"gpt-5.6-luna","provider":"openai","input":0.2,"output":1.2,"tier":"nano","source":"https://developers.openai.com/api/docs/pricing","verified":"2026-11-28"},{"name":"gpt-5.4","provider":"openai","input":2.5,"output":15.0,"tier":"mid","source":"https://developers.openai.com/api/docs/pricing","verified":"2026-11-28"},{"name":"gpt-5.4-mini","provider":"openai","input":0.75,"output":4.5,"tier":"small","source":"https://developers.openai.com/api/docs/pricing","verified":"2026-11-28"},{"name":"gpt-5.4-nano","provider":"openai","input":0.2,"output":1.25,"tier":"nano","source":"https://developers.openai.com/api/docs/pricing","verified":"2026-11-28"},{"name":"claude-fable-5.2","provider":"anthropic","input":8.0,"output":40.0,"tier":"frontier","source":"https://platform.claude.com/docs/en/about-claude/pricing","verified":"2026-11-28"},{"name":"claude-mythos-5.2","provider":"anthropic","input":8.0,"output":40.0,"tier":"frontier","source":"https://platform.claude.com/docs/en/about-claude/pricing","verified":"2026-11-28"},{"name":"claude-opus-5.5","provider":"anthropic","input":4.0,"output":20.0,"tier":"frontier","source":"https://platform.claude.com/docs/en/about-claude/pricing","verified":"2026-11-28"},{"name":"claude-sonnet-5.5","provider":"anthropic","input":2.0,"output":10.0,"tier":"mid","source":"https://platform.claude.com/docs/en/about-claude/pricing","verified":"2026-11-28"},{"name":"claude-haiku-5.5-le100k","provider":"anthropic","input":0.1,"output":0.5,"tier":"small","source":"https://platform.claude.com/docs/en/about-claude/pricing","verified":"2026-11-28"},{"name":"claude-fable-5","provider":"anthropic","input":10.0,"output":50.0,"tier":"frontier","source":"https://platform.claude.com/docs/en/about-claude/pricing","verified":"2026-11-28"},{"name":"claude-mythos-5","provider":"anthropic","input":10.0,"output":50.0,"tier":"frontier","source":"https://platform.claude.com/docs/en/about-claude/pricing","verified":"2026-11-28"},{"name":"claude-opus-5","provider":"anthropic","input":5.0,"output":25.0,"tier":"frontier","source":"https://platform.claude.com/docs/en/about-claude/pricing","verified":"2026-11-28"},{"name":"claude-opus-4.8","provider":"anthropic","input":5.0,"output":25.0,"tier":"frontier","source":"https://platform.claude.com/docs/en/about-claude/pricing","verified":"2026-11-28"},{"name":"claude-sonnet-5","provider":"anthropic","input":2.0,"output":10.0,"tier":"mid","source":"https://platform.claude.com/docs/en/about-claude/pricing","verified":"2026-11-28"},{"name":"claude-sonnet-4.6","provider":"anthropic","input":3.0,"output":15.0,"tier":"mid","source":"https://platform.claude.com/docs/en/about-claude/pricing","verified":"2026-11-28"},{"name":"claude-haiku-4.5","provider":"anthropic","input":1.0,"output":5.0,"tier":"small","source":"https://platform.claude.com/docs/en/about-claude/pricing","verified":"2026-11-28"},{"name":"gemini-4-carbon","provider":"google","input":4.0,"output":20.0,"tier":"frontier","source":"https://aistudio.google.com/docs/pricing","verified":"2026-11-28"},{"name":"gemini-4-argon","provider":"google","input":4.0,"output":20.0,"tier":"frontier","source":"https://aistudio.google.com/docs/pricing","verified":"2026-11-28"},{"name":"gemini-4-neon","provider":"google","input":3.0,"output":15.0,"tier":"frontier","source":"https://aistudio.google.com/docs/pricing","verified":"2026-11-28"},{"name":"gemini-4-hydrogen","provider":"google","input":1.5,"output":7.5,"tier":"mid","source":"https://aistudio.google.com/docs/pricing","verified":"2026-11-28"},{"name":"gemini-3.8-flash","provider":"google","input":1.5,"output":7.5,"tier":"small","source":"https://aistudio.google.com/docs/pricing","verified":"2026-11-28"},{"name":"gemini-3.5-flash-lite","provider":"google","input":0.3,"output":2.5,"tier":"nano","source":"https://aistudio.google.com/docs/pricing","verified":"2026-11-28"},{"name":"gemini-2.5-pro","provider":"google","input":1.5,"output":7.5,"tier":"small","source":"https://aistudio.google.com/docs/pricing","verified":"2026-11-30"},{"name":"gemini-2.5-flash","provider":"google","input":0.3,"output":2.5,"tier":"small","source":"https://aistudio.google.com/docs/pricing","verified":"2026-11-28"},{"name":"gemini-2.5-flash-lite","provider":"google","input":0.1,"output":0.4,"tier":"nano","source":"https://aistudio.google.com/docs/pricing","verified":"2026-11-28"},{"name":"deepseek-v4-pro","provider":"deepseek","input":1.32,"output":3.96,"tier":"small","source":"https://api-docs.deepseek.com/quick_start/pricing","verified":"2026-11-28"},{"name":"deepseek-v4-flash","provider":"deepseek","input":0.3,"output":1.2,"tier":"nano","source":"https://api-docs.deepseek.com/quick_start/pricing","verified":"2026-11-28"},{"name":"gpt-oss-120b-groq","provider":"groq","input":0.15,"output":0.6,"tier":"nano","source":"https://console.groq.com/docs/models","verified":"2026-11-28"},{"name":"gpt-oss-20b-groq","provider":"groq","input":0.075,"output":0.3,"tier":"nano","source":"https://console.groq.com/docs/models","verified":"2026-11-28"},{"name":"llama-3.1-8b-groq","provider":"groq","input":0.05,"output":0.08,"tier":"nano","source":"https://console.groq.com/docs/models","verified":"2026-07-27"}]}</script>
-<script type="application/json" id="mb-example">{"version":"0.1.2","doc":{"workload":{"requests_per_day":20000,"avg_input_tokens":1200,"avg_output_tokens":350,"days":30},"scenarios":[{"name":"all frontier (GPT-5.6 Sol)","type":"single","model":"gpt-5.6-sol","baseline":true},{"name":"all mid-tier (Claude Sonnet 5)","type":"single","model":"claude-sonnet-5"},{"name":"70/30 mix (Flash + Sonnet 5)","type":"mix","mix":{"gemini-2.5-flash":0.7,"claude-sonnet-5":0.3}},{"name":"cascade nano -> small -> frontier","type":"cascade","tiers":[{"model":"gpt-5.4-nano","resolve_rate":0.65},{"model":"gemini-2.5-flash","resolve_rate":0.8},{"model":"claude-opus-4.8"}]}]}}</script>
+<script type="application/json" id="mb-example">{"version":"0.1.3","doc":{"workload":{"requests_per_day":20000,"avg_input_tokens":1200,"avg_output_tokens":350,"days":30},"scenarios":[{"name":"all frontier (GPT-5.6 Sol)","type":"single","model":"gpt-5.6-sol","baseline":true},{"name":"all mid-tier (Claude Sonnet 5)","type":"single","model":"claude-sonnet-5"},{"name":"70/30 mix (Flash + Sonnet 5)","type":"mix","mix":{"gemini-2.5-flash":0.7,"claude-sonnet-5":0.3}},{"name":"cascade nano -> small -> frontier","type":"cascade","tiers":[{"model":"gpt-5.4-nano","resolve_rate":0.65},{"model":"gemini-2.5-flash","resolve_rate":0.8},{"model":"claude-opus-4.8"}]}]},"carried":{"llama-3.1-8b-groq":"Carried forward: last checked 2026-07-27, not re-checked since. Treat as indicative."}}</script>
 <script>
 (function () {
   document.getElementById('year').textContent = new Date().getFullYear();
@@ -790,43 +792,26 @@ function pyStr(v) {
 
 // ------------------------------------------------------------ number text --
 
-const SPACE = '[ \\t\\n\\v\\f\\r\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000]';
-const TRIM = new RegExp('^' + SPACE + '+|' + SPACE + '+$', 'g');
-const DIGITS = '\\d(?:_?\\d)*';
-const FLOAT_TEXT = new RegExp(
-  '^[+-]?(?:' + DIGITS + '(?:\\.(?:' + DIGITS + ')?)?|\\.' + DIGITS + ')(?:[eE][+-]?' + DIGITS + ')?$');
-const NON_FINITE_TEXT = /^[+-]?(?:inf|infinity|nan)$/i;
+// A number written as text, as _numbers.finite_float accepts it: ASCII
+// digits, one optional sign, one decimal point and an exponent. Nothing else:
+// no digits of other scripts, no underscores, no surrounding whitespace.
+const NUMBER_TEXT = /^[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?$/;
 
-// Unicode decimal digits (Arabic-Indic, fullwidth, ...) as ASCII digits.
-// Every run of such digits in Unicode starts at a zero and counts up in tens.
-function asciiDigits(text) {
-  return text.replace(/\p{Nd}/gu, (ch) => {
-    const code = ch.codePointAt(0);
-    if (code < 128) return ch;
-    let zero = code;
-    while (/\p{Nd}/u.test(String.fromCodePoint(zero - 1))) zero -= 1;
-    return String((code - zero) % 10);
-  });
-}
-
-// Python's float(text): a number, or null if `text` is not a number at all.
-// "inf" and "nan" are numbers to Python; they come back as non-finite values
-// and are refused later, as the package refuses them.
+// The number `text` spells, or null if it is not a number in that form. Text
+// too large for a double comes back as Infinity and is refused later as not
+// finite, as the package refuses it.
 function parseFloatText(text) {
-  const s = asciiDigits(String(text).replace(TRIM, ''));
-  if (FLOAT_TEXT.test(s)) return Number(s.replace(/_/g, ''));
-  if (NON_FINITE_TEXT.test(s)) {
-    if (/nan/i.test(s)) return NaN;
-    return s[0] === '-' ? -Infinity : Infinity;
-  }
-  return null;
+  const s = String(text);
+  return NUMBER_TEXT.test(s) ? Number(s) : null;
 }
 
-// What a form field holds: undefined when empty, a number when the text is
-// one, and otherwise the text itself (which the checks below then refuse).
+// What a form field holds: undefined when empty, a number when what was typed
+// is one (spaces around it are a slip of the keyboard, not part of the
+// value), and otherwise the text itself, which the checks below then refuse.
 function fieldValue(text) {
-  if (String(text).replace(TRIM, '') === '') return undefined;
-  const number = parseFloatText(text);
+  const typed = String(text).trim();
+  if (typed === '') return undefined;
+  const number = parseFloatText(typed);
   return number === null ? String(text) : number;
 }
 
@@ -1498,10 +1483,14 @@ function field(label, code, control, id) {
 function describe(model) {
   const meta = el('p', { class: 'meta' });
   if (!model) return meta;
-  meta.append(`${model.provider}, ${model.tier}. $${fixed(model.input, 3)} in, $${fixed(model.output, 2)} out per 1M tokens.`
-    + ` Verified ${model.verified || 'on no recorded date'}`);
+  meta.append(`${model.provider}, ${model.tier}. $${fixed(model.input, 3)} in, $${fixed(model.output, 2)} out per 1M tokens. `);
+  // A price that was not re-checked says so, in place of its date. build.py
+  // decides which entries those are, from their dates, and writes the words.
+  const carried = page.carried[model.name];
+  if (carried) meta.append(el('span', { class: 'carried' }, carried));
+  else meta.append(`Verified ${model.verified || 'on no recorded date'}`);
   if (model.source) meta.append(' (', el('a', { href: model.source, rel: 'noopener' }, 'source'), ')');
-  meta.append('.');
+  if (!carried) meta.append('.');
   return meta;
 }
 
