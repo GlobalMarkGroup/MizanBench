@@ -48,43 +48,26 @@ function pyStr(v) {
 
 // ------------------------------------------------------------ number text --
 
-const SPACE = '[ \\t\\n\\v\\f\\r\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000]';
-const TRIM = new RegExp('^' + SPACE + '+|' + SPACE + '+$', 'g');
-const DIGITS = '\\d(?:_?\\d)*';
-const FLOAT_TEXT = new RegExp(
-  '^[+-]?(?:' + DIGITS + '(?:\\.(?:' + DIGITS + ')?)?|\\.' + DIGITS + ')(?:[eE][+-]?' + DIGITS + ')?$');
-const NON_FINITE_TEXT = /^[+-]?(?:inf|infinity|nan)$/i;
+// A number written as text, as _numbers.finite_float accepts it: ASCII
+// digits, one optional sign, one decimal point and an exponent. Nothing else:
+// no digits of other scripts, no underscores, no surrounding whitespace.
+const NUMBER_TEXT = /^[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?$/;
 
-// Unicode decimal digits (Arabic-Indic, fullwidth, ...) as ASCII digits.
-// Every run of such digits in Unicode starts at a zero and counts up in tens.
-function asciiDigits(text) {
-  return text.replace(/\p{Nd}/gu, (ch) => {
-    const code = ch.codePointAt(0);
-    if (code < 128) return ch;
-    let zero = code;
-    while (/\p{Nd}/u.test(String.fromCodePoint(zero - 1))) zero -= 1;
-    return String((code - zero) % 10);
-  });
-}
-
-// Python's float(text): a number, or null if `text` is not a number at all.
-// "inf" and "nan" are numbers to Python; they come back as non-finite values
-// and are refused later, as the package refuses them.
+// The number `text` spells, or null if it is not a number in that form. Text
+// too large for a double comes back as Infinity and is refused later as not
+// finite, as the package refuses it.
 export function parseFloatText(text) {
-  const s = asciiDigits(String(text).replace(TRIM, ''));
-  if (FLOAT_TEXT.test(s)) return Number(s.replace(/_/g, ''));
-  if (NON_FINITE_TEXT.test(s)) {
-    if (/nan/i.test(s)) return NaN;
-    return s[0] === '-' ? -Infinity : Infinity;
-  }
-  return null;
+  const s = String(text);
+  return NUMBER_TEXT.test(s) ? Number(s) : null;
 }
 
-// What a form field holds: undefined when empty, a number when the text is
-// one, and otherwise the text itself (which the checks below then refuse).
+// What a form field holds: undefined when empty, a number when what was typed
+// is one (spaces around it are a slip of the keyboard, not part of the
+// value), and otherwise the text itself, which the checks below then refuse.
 export function fieldValue(text) {
-  if (String(text).replace(TRIM, '') === '') return undefined;
-  const number = parseFloatText(text);
+  const typed = String(text).trim();
+  if (typed === '') return undefined;
+  const number = parseFloatText(typed);
   return number === null ? String(text) : number;
 }
 
