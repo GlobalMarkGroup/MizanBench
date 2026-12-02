@@ -5,7 +5,7 @@ digits, one optional sign, one decimal point and an exponent.
 other scripts, underscores between digits and surrounding whitespace. Which
 scripts count as digits depends on the Unicode tables built into the
 interpreter: Kawi digits were added in Python 3.12 and Ol Onal digits in
-3.13. So the same workload file was accepted by one Python and refused by
+3.14. So the same workload file was accepted by one Python and refused by
 another. Now the rule is spelled out, and it is the same everywhere.
 
 YAML numbers that are not text (20000, 1_000, 3.0e+1) are untouched: YAML
@@ -33,7 +33,7 @@ OTHER_SCRIPTS = {
     "Devanagari digits": "१२",
     "full-width digits": "１２.５",
     "Kawi digits (digits to Python 3.12 and later)": "\U00011f51\U00011f52",
-    "Ol Onal digits (digits to Python 3.13 and later)": "\U0001e5f1\U0001e5f2",
+    "Ol Onal digits (digits to Python 3.14 and later)": "\U0001e5f1\U0001e5f2",
     "ASCII and Arabic-Indic digits mixed": "1٢",
     "a full-width digit before an ASCII point": "１.5",
     "a full-width plus sign": "＋5",

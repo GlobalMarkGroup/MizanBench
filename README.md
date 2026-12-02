@@ -10,8 +10,11 @@ over your real traffic numbers:
 
 MizanBench's cascade accounting is deliberately **honest**: a request that
 escalates past a cheap tier still *pays* for that tier's attempt, exactly
-as real routers bill. The savings it reports are conservative, not
-marketing numbers.
+as real routers bill. That makes the cascade savings it reports
+conservative, not marketing numbers: every attempted tier is charged. It
+does not make every total conservative: where a model is priced in bands,
+prompts above the band's limit cost more than shown (see
+[Pricing catalog](#pricing-catalog)).
 
 ## Quickstart
 
@@ -77,8 +80,14 @@ from (`source`) and its own date (`verified`), which `mizanbench models`
 shows. Every price was read directly from its provider's page between
 2026-11-28 and 2026-12-02, except one entry that could not be re-checked and
 keeps its older date. The notes at the top of the file say which, and record
-every modelling limit (price bands, DeepSeek's peak rate). Prices change
-often:
+every modelling limit (price bands, DeepSeek's peak rate).
+
+Where a model is priced in bands, the catalogue uses the lowest band, so
+prompts above the band's limit cost more than shown. Newer banded entries
+name their limit (for example `-le272k`); a few older entries keep their
+original names, and the notes at the top of the file list every banded model.
+
+Prices change often:
 
 - override with your own file: `mizanbench -p my-pricing.yaml simulate ...`
 - or better, **send a PR updating the catalog** — it's the easiest first
@@ -108,10 +117,12 @@ with `mizanbench simulate workload.yaml`.
 
 `python site/build.py` builds `site/dist/index.html` from the package: the
 prices, the version and the terminal samples are read at build time. CI
-fails if the committed page is out of date, or if the calculator and the
-package differ on any total, any formatted figure or any accept/reject
-decision (`site/tests/`). The page is deployed by hand, so the live site can
-trail this repository.
+fails if the committed page is out of date. CI also checks the calculator
+against the package on the cases that `site/tests/` generates and runs: on
+each of those cases the totals, the formatted figures and the accept/reject
+decision must be the same. That is a check on those cases, not a proof for
+every input. The page is deployed by hand, so the live site can trail this
+repository.
 
 ## Tests
 
