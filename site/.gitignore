@@ -1,0 +1,7 @@
+# The built page is committed on purpose: it is the file the owner deploys,
+# so a pull request shows exactly what will go live. (The repository root
+# ignores every dist/ directory; this brings site/dist back.)
+!dist/
+
+# Screenshots taken while checking the page are not committed.
+shots/

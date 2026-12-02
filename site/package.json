@@ -1,0 +1,5 @@
+{
+  "private": true,
+  "type": "module",
+  "description": "No dependencies. This file only tells Node that site/src/*.js are ES modules, so site/tests/parity.mjs can import engine.js."
+}
