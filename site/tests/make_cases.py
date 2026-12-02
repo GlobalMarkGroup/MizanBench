@@ -76,10 +76,14 @@ def run(doc, tmp: Path) -> tuple[object, dict]:
 
     workload, scenarios = cli.load_workload_file(path)
     results, baseline = cli.run_scenarios(CATALOG, workload, scenarios)
+    # The "vs baseline" text is cut from the CLI's own output: the last word of
+    # each scenario's row, which starts after the rule of dashes.
+    printed = out.getvalue().split("\n")
+    first_row = next(i for i, line in enumerate(printed) if line and set(line) == {"-"}) + 1
     rows = []
-    for name, res, is_base in results:
+    for at, (name, res, is_base) in enumerate(results):
         saved, frac = res.savings_vs(baseline)
-        tag = "baseline" if res is baseline else f"-{frac:.1%}" if saved > 0 else f"+{-frac:.1%}"
+        tag = printed[first_row + at].split()[-1]
         rows.append({
             "name": name,
             "is_baseline": is_base,
@@ -175,13 +179,13 @@ def fixed_cases():
         "sum just under, inside the tolerance": {a: 0.5, b: 0.4999995},
         "small and large shares": {a: 1e-9, b: 0.999999999},
     }
-    if sys.version_info >= (3, 12):
-        # Exactly on the edge of the 1e-6 tolerance. Python 3.12 and later sum
-        # floats with compensation and accept these; 3.10 and 3.11 add plainly,
-        # get a total one bit higher, and reject them. The calculator follows
-        # 3.12, so these cases are only generated there.
-        mixes["on the edge of the tolerance (over)"] = {a: 0.142, b: 0.531, c: 0.327001}
-        mixes["on the edge of the tolerance (under)"] = {a: 0.567, b: 0.232, c: 0.20099900000000007}
+    # Exactly on the edge of the 1e-6 tolerance, where the way of adding
+    # decides. Added plainly, left to right, these are inside it; Python 3.12's
+    # compensated sum() would put the first two outside. (The ones plain
+    # addition puts outside are among the invalid cases.)
+    mixes["on the edge of the tolerance, inside (over)"] = {a: 0.182, b: 0.395, c: 0.423001}
+    mixes["on the edge of the tolerance, inside (under)"] = {a: 0.388, b: 0.45, c: 0.16199899999999998}
+    mixes["on the edge of the tolerance, inside in this order"] = {a: 0.249, b: 0.608001, c: 0.143}
     for label, shares in mixes.items():
         yield "mix", f"mix: {label}", doc(scenarios=[single(d, baseline=True), mix(shares, name=label)])
 
@@ -213,6 +217,19 @@ def fixed_cases():
     yield "baseline", "same cost as the baseline", doc(
         scenarios=[single("claude-fable-5.2", baseline=True), single("gpt-6.2-astra-le272k"),
                    single("claude-mythos-5.2")])
+    yield "baseline", "same cost through a mix of one model and a one-tier cascade", doc(
+        scenarios=[single(b, baseline=True), mix({b: 1.0}, name="mix of one"), cascade([tier(b)], name="one tier"),
+                   single("claude-sonnet-5.5", name="same price")])
+    yield "baseline", "same cost as a baseline that is not first", doc(
+        scenarios=[single("gemini-4-carbon"), single(c), single("gemini-4-argon", baseline=True)])
+    yield "baseline", "an extra cost too small to show", doc(
+        scenarios=[single(b, baseline=True), mix({b: 0.99999, "gpt-5.6-sol": 0.00001}, name="a little dearer"),
+                   mix({b: 0.9996, "gpt-5.6-sol": 0.0004}, name="rounds to 0.0"),
+                   mix({b: 0.9994, "gpt-5.6-sol": 0.0006}, name="rounds to 0.1")])
+    yield "baseline", "a saving too small to show", doc(
+        scenarios=[single(b, baseline=True), mix({b: 0.99999, c: 0.00001}, name="a little cheaper"),
+                   mix({b: 0.9995, c: 0.0005}, name="rounds to 0.0"),
+                   mix({b: 0.999, c: 0.001}, name="rounds to 0.1")])
     yield "baseline", "baseline: false and baseline: 0 are not baselines", doc(
         scenarios=[dict(three[0], baseline=False), dict(three[1], baseline=0), dict(three[2], baseline=True)])
     yield "baseline", "baseline given as text", doc(scenarios=[three[0], dict(three[1], baseline="yes please")])
@@ -268,8 +285,13 @@ def invalid_cases():
     yield "missing", "no workload", {"scenarios": ONE}, "workload"
     yield "missing", "workload is a list", {"workload": [1, 2], "scenarios": ONE}, "workload"
 
-    a, b, d = "gemini-2.5-flash", "claude-sonnet-5", "claude-opus-4.8"
+    a, b, c, d = "gemini-2.5-flash", "claude-sonnet-5", "gpt-5.4-nano", "claude-opus-4.8"
     bad_mixes = {
+        # On the edge of the tolerance and, added plainly, outside it. Python
+        # 3.12's compensated sum() would let the first two through.
+        "on the edge of the tolerance, outside (over)": ({a: 0.249, b: 0.143, c: 0.608001}, "sum"),
+        "on the edge of the tolerance, outside (under)": ({a: 0.731, b: 0.089, c: 0.17999900000000005}, "sum"),
+        "on the edge of the tolerance, outside in this order": ({a: 0.182, b: 0.423001, c: 0.395}, "sum"),
         "a share above 1": ({a: 1.5, b: -0.5}, "share"),
         "a share below 0": ({a: -0.1, b: 1.1}, "share"),
         "a share is nan": ({a: NAN, b: 0.5}, "share"),
