@@ -53,6 +53,7 @@ MODEL_ROWS_SHOWN = 5
 FORBIDDEN = [
     r"(?<![\d.])0\.1\.1(?![\d.])", r"--workload", r"0 runtime", r"launch announcement", r"1,400 in",
     r"trusted by", r"production-ready",
+    r"bundled example",   # examples/workload.yaml is in the repository, not in the wheel or the sdist
 ]
 # Characters the embedded Saira subset can draw, beyond ASCII. Anything else
 # (an emoji, an arrow) would fall back to another font, so none is allowed.

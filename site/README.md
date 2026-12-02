@@ -54,13 +54,15 @@ valid case as YAML and has the package read it back (`check_yaml.py`).
 `python`). There is no npm dependency; `package.json` only tells Node that
 `src/*.js` are ES modules.
 
-Two things the test cannot make equal, both stated in `engine.js`:
+CI runs both steps on Python 3.10 and 3.12, the oldest supported version
+and the one where the built-in `sum()` changed. The package adds a mix's
+shares one after another so that the version makes no difference, and
+`engine.js` does the same; the cases include mixes exactly on the edge of
+the 1e-6 tolerance, on both sides.
 
-- Python 3.12 and later add a mix's shares with a compensated sum; 3.10 and
-  3.11 add them plainly. The calculator follows 3.12. The two differ only for
-  shares that sit exactly on the edge of the 1e-6 tolerance.
-- A scenario name that is not text (a number, say) is shown as JavaScript
-  writes it, not as Python does.
+One thing the test cannot make equal, stated in `engine.js`: a scenario name
+that is not text (a number, say) is shown as JavaScript writes it, not as
+Python does.
 
 ## Deploy
 
