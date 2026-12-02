@@ -25,6 +25,7 @@ import io
 import json
 import re
 import sys
+from datetime import date
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -47,6 +48,14 @@ from mizanbench import PricingCatalog, cli
 
 MAX_BYTES = 400_000
 MODEL_ROWS_SHOWN = 5
+# A price whose `verified` date is more than this many days before the
+# catalogue's `as_of` was carried forward, not re-checked, and the page says so.
+CARRIED_FORWARD_DAYS = 30
+CARRIED_FORWARD = "Carried forward: last checked {verified}, not re-checked since. Treat as indicative."
+# The entry known to be carried forward when this check was written, and the
+# date it then had. While the catalogue still records that date for it, the
+# built page must show the label on its row and hand it to the calculator.
+KNOWN_CARRIED_FORWARD = ("llama-3.1-8b-groq", "2026-07-27")
 
 # Text that must never appear on the page: each was wrong on the old page, or
 # is a claim this page does not make.
@@ -100,6 +109,23 @@ def catalog_data(catalog: PricingCatalog) -> dict:
              "tier": m.tier, "source": m.source, "verified": m.verified}
             for m in catalog.models.values()
         ],
+    }
+
+
+def is_carried_forward(verified: str | None, as_of: str) -> bool:
+    """True if `verified` is more than CARRIED_FORWARD_DAYS days before `as_of`.
+    An entry with no date is not labelled either way: it has nothing to show."""
+    if not verified:
+        return False
+    return (date.fromisoformat(as_of) - date.fromisoformat(verified)).days > CARRIED_FORWARD_DAYS
+
+
+def carried_forward(catalog: PricingCatalog) -> dict[str, str]:
+    """{model name: what the page shows in place of "Verified <date>"}, worked
+    out from each entry's own date. No model is named here."""
+    return {
+        m.name: CARRIED_FORWARD.format(verified=m.verified)
+        for m in catalog.models.values() if is_carried_forward(m.verified, catalog.as_of)
     }
 
 
@@ -237,7 +263,7 @@ def build() -> bytes:
         "script": script(),
     })
     data = page.encode("utf-8")
-    guard(page, len(data))
+    guard(page, len(data), catalog)
     return data
 
 
@@ -250,9 +276,40 @@ def visible_text(page: str) -> str:
     return " ".join(html.unescape(text).split())
 
 
-def guard(page: str, size: int) -> None:
-    """Checks on the built page. Any failure stops the build."""
+def check_carried_forward(page: str, catalog: PricingCatalog) -> list[str]:
+    """The rule itself, and that the page shows its result."""
     problems = []
+    rule = [("2026-12-02", "2026-12-02", False), ("2026-11-02", "2026-12-02", False),   # 30 days: not yet
+            ("2026-11-01", "2026-12-02", True), ("2026-07-27", "2026-12-02", True), (None, "2026-12-02", False)]
+    for verified, as_of, expected in rule:
+        if is_carried_forward(verified, as_of) != expected:
+            problems.append(f"carried-forward rule: verified {verified}, as_of {as_of} should be {expected}")
+
+    rows = dict(re.findall(r'<tr><th scope="row">([^<]+)</th>(.*?)</tr>', page))
+    found = re.search(r'<script type="application/json" id="mb-example">(.*?)</script>', page, flags=re.S)
+    handed = json.loads(found.group(1)).get("carried", {}) if found else {}
+    expected = carried_forward(catalog)
+    name, known_date = KNOWN_CARRIED_FORWARD
+    known = catalog.models.get(name)
+    if known is not None and known.verified == known_date and name not in expected:
+        problems.append(f"{name} (verified {known_date}, as_of {catalog.as_of}) is not counted as carried forward")
+    for m in catalog.models.values():
+        label = expected.get(m.name)
+        row = html.unescape(rows.get(m.name, ""))
+        if label:
+            if label not in row:
+                problems.append(f"{m.name}: its row in the model table does not say {label!r}")
+            if handed.get(m.name) != label:
+                problems.append(f"{m.name}: the calculator is not given its carried-forward label")
+        elif "Carried forward" in row or m.name in handed:
+            problems.append(f"{m.name}: labelled carried forward, but verified {m.verified} is within "
+                            f"{CARRIED_FORWARD_DAYS} days of {catalog.as_of}")
+    return problems
+
+
+def guard(page: str, size: int, catalog: PricingCatalog) -> None:
+    """Checks on the built page. Any failure stops the build."""
+    problems = check_carried_forward(page, catalog)
     if size >= MAX_BYTES:
         problems.append(f"the page is {size} bytes; the limit is {MAX_BYTES}")
     if "{{" in page:
