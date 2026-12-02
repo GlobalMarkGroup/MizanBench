@@ -40,3 +40,31 @@ jobs:
 
       - name: Validate pricing catalog
         run: python scripts/validate_pricing.py
+
+  # The website (site/dist/index.html) embeds the catalogue and repeats the
+  # package's arithmetic for the browser calculator. This job fails if the
+  # committed page is not what the package builds, or if the calculator and
+  # the package differ on any generated case.
+  site:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09  # v5
+
+      - name: Set up Python
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1  # v6
+        with:
+          python-version: "3.12"
+
+      - name: Install the package
+        run: pip install .
+
+      - name: Committed page matches the package
+        run: python site/build.py --check
+
+      - name: Generate parity cases from the installed package
+        run: python site/tests/make_cases.py > cases.json
+
+      - name: Calculator matches the package
+        run: |
+          node --version
+          node site/tests/parity.mjs cases.json
