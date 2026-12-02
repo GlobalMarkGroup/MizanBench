@@ -97,6 +97,21 @@ result = simulate_cascade(catalog, w, [
 print(result.monthly_cost, result.per_request_cost)
 ```
 
+## Website and browser calculator
+
+The project site is <https://mizan.globalmarkgroup.com/>. Its source is in
+[`site/`](site/): one self-contained page with a calculator that runs in the
+browser on this package's catalogue and arithmetic. Nothing typed into it is
+sent anywhere, and it can export its inputs as a `workload.yaml` to check
+with `mizanbench simulate workload.yaml`.
+
+`python site/build.py` builds `site/dist/index.html` from the package: the
+prices, the version and the terminal samples are read at build time. CI
+fails if the committed page is out of date, or if the calculator and the
+package differ on any total, any formatted figure or any accept/reject
+decision (`site/tests/`). The page is deployed by hand, so the live site can
+trail this repository.
+
 ## Tests
 
 ```bash
@@ -109,7 +124,6 @@ PYTHONPATH=src python -m unittest discover -s tests   # stdlib unittest
 
 - Benchmark harness: measured (not assumed) resolve rates per model/task.
 - Latency modeling alongside cost.
-- Web calculator UI.
 
 ## License
 
