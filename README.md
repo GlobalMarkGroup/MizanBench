@@ -21,7 +21,8 @@ PYTHONPATH=src python -m mizanbench.cli simulate examples/workload.yaml
 # (after `pip install -e .`: just `mizanbench simulate examples/workload.yaml`)
 ```
 
-Output for the bundled example (a 20k-requests/day support assistant):
+Output for the example workload (`examples/workload.yaml` in the repository),
+a 20k-requests/day support assistant:
 
 ```
 scenario                                 monthly  per-request    vs baseline
@@ -40,7 +41,7 @@ PYTHONPATH=src python -m mizanbench.cli models
 
 ## Describe your own workload
 
-Copy `examples/workload.yaml` and edit:
+Copy [`examples/workload.yaml`](https://github.com/GlobalMarkGroup/MizanBench/blob/main/examples/workload.yaml) and edit:
 
 ```yaml
 workload:
